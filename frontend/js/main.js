@@ -236,13 +236,17 @@ const VidyoraUI = (() => {
       });
     }
 
-    const categoriesContainer = document.getElementById('home-categories-grid');
-    if (categoriesContainer) {
+    async function loadHomeCategories() {
+      const categoriesContainer = document.getElementById('home-categories-grid');
+      if (!categoriesContainer) return;
+      categoriesContainer.innerHTML = Array.from({ length: 3 })
+        .map(() => '<div class="card card-body"><div class="skeleton" style="height:110px;"></div></div>')
+        .join('');
       try {
         const res = await VidyoraAPI.getCategories();
         const cats = res.data || [];
         if (cats.length === 0) {
-          categoriesContainer.innerHTML = '<div class="state-box"><p>No categories available yet.</p></div>';
+          categoriesContainer.innerHTML = '<div class="state-box" style="grid-column:1 / -1;"><h3>No Categories Yet</h3><p>Categories will appear here once added to the database.</p></div>';
         } else {
           categoriesContainer.innerHTML = cats
             .map(
@@ -257,31 +261,57 @@ const VidyoraUI = (() => {
             .join('');
         }
       } catch (err) {
-        categoriesContainer.innerHTML = `<div class="state-box"><p>Unable to load categories right now (${escapeHtml(err.message)}).</p></div>`;
+        categoriesContainer.innerHTML = `
+          <div class="state-box" style="grid-column:1 / -1;">
+            <h3>Unable to Load Categories</h3>
+            <p>${escapeHtml(err.message)}</p>
+            <button type="button" class="btn btn-primary btn-sm" id="retry-home-categories">Retry</button>
+          </div>
+        `;
+        const retryBtn = document.getElementById('retry-home-categories');
+        if (retryBtn) retryBtn.addEventListener('click', loadHomeCategories);
       }
     }
 
-    const featuredContainer = document.getElementById('home-featured-courses');
-    if (featuredContainer) {
+    async function loadHomeCourses() {
+      const featuredContainer = document.getElementById('home-featured-courses');
+      if (!featuredContainer) return;
+      featuredContainer.innerHTML = Array.from({ length: 3 })
+        .map(() => '<div class="card"><div class="skeleton" style="height:310px;"></div></div>')
+        .join('');
       try {
         const res = await VidyoraAPI.getCourses({ limit: 6 });
         const courses = res.data || [];
         if (courses.length === 0) {
-          featuredContainer.innerHTML = '<div class="state-box"><p>No courses found.</p></div>';
+          featuredContainer.innerHTML = '<div class="state-box" style="grid-column:1 / -1;"><h3>No Published Courses Yet</h3><p>Check back soon for new free technical courses.</p></div>';
         } else {
           featuredContainer.innerHTML = courses.map(renderCourseCard).join('');
         }
       } catch (err) {
-        featuredContainer.innerHTML = `<div class="state-box"><h3>Backend Connection Needed</h3><p>Could not load live courses from the API (${escapeHtml(err.message)}). Ensure the Express server and PostgreSQL database are running.</p></div>`;
+        featuredContainer.innerHTML = `
+          <div class="state-box" style="grid-column:1 / -1;">
+            <h3>Could Not Load Featured Courses</h3>
+            <p>${escapeHtml(err.message)}</p>
+            <button type="button" class="btn btn-primary btn-sm" id="retry-home-courses">Retry</button>
+          </div>
+        `;
+        const retryBtn = document.getElementById('retry-home-courses');
+        if (retryBtn) retryBtn.addEventListener('click', loadHomeCourses);
       }
     }
 
-    const testimonialsContainer = document.getElementById('home-testimonials');
-    if (testimonialsContainer) {
+    async function loadHomeFeedback() {
+      const testimonialsContainer = document.getElementById('home-testimonials');
+      if (!testimonialsContainer) return;
+      testimonialsContainer.innerHTML = Array.from({ length: 3 })
+        .map(() => '<div class="card card-body"><div class="skeleton" style="height:150px;"></div></div>')
+        .join('');
       try {
         const res = await VidyoraAPI.getFeedback();
         const items = (res.data || []).slice(0, 3);
-        if (items.length > 0) {
+        if (items.length === 0) {
+          testimonialsContainer.innerHTML = '<div class="state-box" style="grid-column:1 / -1;"><h3>No Learner Feedback Yet</h3><p>Be the first learner to share feedback on a course!</p></div>';
+        } else {
           testimonialsContainer.innerHTML = items
             .map(
               (fb) => `
@@ -302,10 +332,22 @@ const VidyoraUI = (() => {
             )
             .join('');
         }
-      } catch {
-        // Fallback sample message labelled clearly if API is offline
+      } catch (err) {
+        testimonialsContainer.innerHTML = `
+          <div class="state-box" style="grid-column:1 / -1;">
+            <h3>Unable to Load Learner Feedback</h3>
+            <p>${escapeHtml(err.message)}</p>
+            <button type="button" class="btn btn-primary btn-sm" id="retry-home-feedback">Retry</button>
+          </div>
+        `;
+        const retryBtn = document.getElementById('retry-home-feedback');
+        if (retryBtn) retryBtn.addEventListener('click', loadHomeFeedback);
       }
     }
+
+    loadHomeCategories();
+    loadHomeCourses();
+    loadHomeFeedback();
   }
 
   document.addEventListener('DOMContentLoaded', () => {

@@ -292,6 +292,14 @@ async function createCategory(req, res, next) {
     }
 
     const slug = toSlug(req.body.slug || name);
+    const dupCheck = await db.query(
+      'SELECT id FROM categories WHERE LOWER(name) = LOWER($1) OR slug = $2',
+      [name, slug]
+    );
+    if (dupCheck.rows.length > 0) {
+      throw new AppError(409, 'A category with this name or slug already exists.', 'DUPLICATE_CATEGORY');
+    }
+
     const inserted = await db.query(
       `INSERT INTO categories (name, slug, description, icon)
        VALUES ($1, $2, $3, $4)
@@ -310,15 +318,25 @@ async function createCategory(req, res, next) {
  */
 async function listFeedback(req, res, next) {
   try {
-    const courseId = req.query.courseId ? Number(req.query.courseId) : null;
+    let courseId = null;
+    if (req.query.courseId !== undefined && req.query.courseId !== '') {
+      if (!/^\d+$/.test(String(req.query.courseId)) || Number(req.query.courseId) <= 0) {
+        throw new AppError(400, 'Invalid courseId query parameter: must be a positive integer.', 'INVALID_ID');
+      }
+      courseId = Number(req.query.courseId);
+    }
+
+    const limit = Math.min(50, Math.max(1, Number.parseInt(req.query.limit, 10) || 20));
+    const params = courseId ? [courseId, limit] : [limit];
+
     const result = await db.query(
       `SELECT cf.*, c.title AS course_title
        FROM course_feedback cf
        INNER JOIN courses c ON c.id = cf.course_id
        ${courseId ? 'WHERE cf.course_id = $1' : ''}
        ORDER BY cf.created_at DESC
-       LIMIT 20`,
-      courseId ? [courseId] : []
+       LIMIT ${courseId ? '$2' : '$1'}`,
+      params
     );
     return sendSuccess(res, 200, 'Course feedback retrieved successfully', result.rows);
   } catch (err) {
@@ -344,6 +362,11 @@ async function createFeedback(req, res, next) {
     }
     if (reviewerName.length < 2 || comment.length < 5) {
       throw new AppError(400, 'reviewer_name and comment are required.', 'VALIDATION_ERROR');
+    }
+
+    const courseCheck = await db.query('SELECT id FROM courses WHERE id = $1', [courseId]);
+    if (courseCheck.rows.length === 0) {
+      throw new AppError(404, 'Course not found for feedback submission.', 'COURSE_NOT_FOUND');
     }
 
     const inserted = await db.query(

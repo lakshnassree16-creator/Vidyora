@@ -60,11 +60,11 @@ psql "$DATABASE_URL" -c "SELECT COUNT(*) AS courses FROM courses; SELECT COUNT(*
 
 ## Step 4: Deploy Frontend on Vercel
 
-1. Update `frontend/vercel.json` rewrite destination with your live Render backend URL:
+1. Ensure `frontend/vercel.json` rewrite destination points to your live Render backend URL (currently `https://vidyora-j19s.onrender.com`):
    ```json
    {
      "source": "/api/(.*)",
-     "destination": "https://<your-render-service>.onrender.com/api/$1"
+     "destination": "https://vidyora-j19s.onrender.com/api/$1"
    }
    ```
    *(Because `frontend/js/config.js` falls back to `/api` in production, proxying `/api/*` through `vercel.json` avoids hardcoding backend URLs across HTML files and keeps API requests same-origin! Alternatively, you can add `<meta name="vidyora-api-base" content="https://<your-render-service>.onrender.com/api">` and rely on Render CORS.)*

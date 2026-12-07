@@ -138,10 +138,46 @@ test('API validation, error handling, 404, and mocked DB routes behave cleanly',
   assert.equal(resValErr.status, 400);
   assert.equal(resValErr.body.error, 'VALIDATION_ERROR');
 
-  // 5. Health check with mocked DB query
+  // 5. Health check, categories, courses, feedback & verify with mocked DB query
   const origQuery = db.query;
-  db.query = async (sql) => {
+  db.query = async (sql, params) => {
     if (sql.includes('SELECT 1')) return { rows: [{ '?column?': 1 }] };
+    if (sql.includes('FROM categories cat')) {
+      return {
+        rows: [
+          { id: 1, name: 'Web Development', slug: 'web-development', course_count: 2 }
+        ]
+      };
+    }
+    if (sql.includes('COUNT(DISTINCT c.id) AS total')) {
+      return { rows: [{ total: '7' }] };
+    }
+    if (sql.includes('FROM courses c') && sql.includes('LIMIT $1 OFFSET $2')) {
+      assert.equal(params[0], 6);
+      assert.equal(params[1], 0);
+      return {
+        rows: [
+          { id: 1, title: 'Web Development Fundamentals', category_name: 'Web Development', module_count: 8, lesson_count: 16 }
+        ]
+      };
+    }
+    if (sql.includes('FROM course_feedback cf')) {
+      return {
+        rows: [
+          { id: 1, course_id: 1, reviewer_name: 'Aarav Sharma (Sample Review)', rating: 5, is_sample: true }
+        ]
+      };
+    }
+    if (sql.includes('SELECT id FROM courses WHERE id = $1')) {
+      return Number(params[0]) === 1 ? { rows: [{ id: 1 }] } : { rows: [] };
+    }
+    if (sql.includes('INSERT INTO course_feedback')) {
+      return {
+        rows: [
+          { id: 5, course_id: params[0], reviewer_name: params[2], rating: params[4], comment: params[5], is_sample: false }
+        ]
+      };
+    }
     if (sql.includes('certificates')) {
       return {
         rows: [
@@ -165,6 +201,38 @@ test('API validation, error handling, 404, and mocked DB routes behave cleanly',
     assert.equal(healthRes.status, 200);
     assert.equal(healthRes.body.success, true);
     assert.equal(healthRes.body.data.database, 'CONNECTED');
+
+    const catRes = await request(app).get('/api/categories');
+    assert.equal(catRes.status, 200);
+    assert.equal(catRes.body.success, true);
+    assert.equal(catRes.body.data.length, 1);
+
+    const coursesRes = await request(app).get('/api/courses?limit=6');
+    assert.equal(coursesRes.status, 200);
+    assert.equal(coursesRes.body.success, true);
+    assert.equal(coursesRes.body.meta.limit, 6);
+    assert.equal(coursesRes.body.meta.totalItems, 7);
+
+    const fbRes = await request(app).get('/api/feedback');
+    assert.equal(fbRes.status, 200);
+    assert.equal(fbRes.body.success, true);
+    assert.equal(fbRes.body.data.length, 1);
+
+    const badFbQuery = await request(app).get('/api/feedback?courseId=abc');
+    assert.equal(badFbQuery.status, 400);
+    assert.equal(badFbQuery.body.error, 'INVALID_ID');
+
+    const missingCourseFb = await request(app)
+      .post('/api/feedback')
+      .send({ course_id: 999, reviewer_name: 'Tester', rating: 5, comment: 'Great course!' });
+    assert.equal(missingCourseFb.status, 404);
+    assert.equal(missingCourseFb.body.error, 'COURSE_NOT_FOUND');
+
+    const postFbRes = await request(app)
+      .post('/api/feedback')
+      .send({ course_id: 1, reviewer_name: 'Tester', rating: 5, comment: 'Great structured modules!' });
+    assert.equal(postFbRes.status, 201);
+    assert.equal(postFbRes.body.success, true);
 
     // Public verify omits private email and returns verified score
     const verifyRes = await request(app).get('/api/certificates/verify/VID-2026-ABCD1234');

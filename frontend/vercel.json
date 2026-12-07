@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://vidyora-api.onrender.com/api/$1"
+      "destination": "https://vidyora-j19s.onrender.com/api/$1"
     }
   ],
   "headers": [
