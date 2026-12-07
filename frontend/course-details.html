@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Course Details | Vidyora</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body data-page="course-details">
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand-link"><img src="assets/images/logo.svg" alt="Vidyora logo" /><span>Vidyora</span></a>
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links" id="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="courses.html" class="active">Explore Courses</a></li>
+          <li><a href="dashboard.html">Dashboard</a></li>
+          <li><a href="verify-certificate.html">Verify Certificate</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="learner-pill" id="learner-pill-btn"></button>
+        <button type="button" class="icon-btn" id="theme-toggle-btn" aria-label="Toggle theme">🌙</button>
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="section" style="padding-top: 2.25rem;">
+    <div class="container" id="course-details-container">
+      <div class="skeleton" style="height:280px; margin-bottom:1.5rem;"></div>
+      <div class="skeleton" style="height:220px;"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="index.html" class="footer-brand"><img src="assets/images/logo.svg" alt="Vidyora logo" /><span>Vidyora</span></a>
+          <p style="font-size:0.92rem;">Learn without limits. Grow with knowledge.</p>
+        </div>
+        <div>
+          <h4>Platform</h4>
+          <ul class="footer-links">
+            <li><a href="courses.html">Explore Courses</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="verify-certificate.html">Verify Certificate</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Support</h4>
+          <ul class="footer-links">
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Legal</h4>
+          <ul class="footer-links">
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms of Use</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Vidyora Learning Platform.</span>
+        <span>Learn without limits. Grow with knowledge.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/course-details.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" fill="none">
+  <rect width="600" height="340" fill="#0F172A"/>
+  <circle cx="110" cy="70" r="100" fill="#4F46E5" fill-opacity="0.35"/>
+  <circle cx="510" cy="270" r="110" fill="#14B8A6" fill-opacity="0.28"/>
+  <rect x="105" y="60" width="390" height="220" rx="16" fill="#172554" stroke="#14B8A6" stroke-width="2"/>
+  <text x="140" y="128" fill="#14B8A6" font-family="monospace" font-size="22" font-weight="700">def learn_python():</text>
+  <text x="165" y="170" fill="#E2E8F0" font-family="monospace" font-size="20">skills = ["Loops", "Dicts", "Files"]</text>
+  <text x="165" y="212" fill="#818CF8" font-family="monospace" font-size="20">return f"Master {len(skills)} modules"</text>
+  <text x="140" y="250" fill="#FDE047" font-family="monospace" font-size="18">&gt;&gt;&gt; print(learn_python())</text>
+</svg>

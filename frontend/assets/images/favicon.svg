@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#172554" />
+  <!-- White inner V stroke for crisp contrast at small favicon sizes -->
+  <path d="M12 18 L19.5 18 L32 41 L42 24 L46 28.5 L32 52 Z" fill="#FFFFFF" />
+  <!-- Open book pages in Indigo -->
+  <path d="M19.5 16 C24.5 17 28.5 19.5 31 23.5 L31 37 C27 30 23 23 19.5 16 Z" fill="#6366F1" />
+  <path d="M44.5 17 C39.5 18 35.5 19.8 33 23.5 L33 37 C36.5 31 40.5 23.5 44.5 17 Z" fill="#818CF8" />
+  <!-- Upward growth arrow in Teal -->
+  <path d="M36 32 C39.5 26.5 43 21.5 46 16.5 L40.5 14.5 L54 9 L53 23.5 L48.5 20.5 C45 25.8 41 30.5 36 32 Z" fill="#14B8A6" />
+</svg>

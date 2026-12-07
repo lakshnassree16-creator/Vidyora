@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Support | Vidyora</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body data-page="contact">
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand-link"><img src="assets/images/logo.svg" alt="Vidyora logo" /><span>Vidyora</span></a>
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links" id="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="courses.html">Explore Courses</a></li>
+          <li><a href="dashboard.html">Dashboard</a></li>
+          <li><a href="verify-certificate.html">Verify Certificate</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html" class="active">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="learner-pill" id="learner-pill-btn"></button>
+        <button type="button" class="icon-btn" id="theme-toggle-btn" aria-label="Toggle theme">🌙</button>
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <span class="section-eyebrow">Support &amp; Inquiries</span>
+        <h1>Contact Vidyora</h1>
+        <p class="section-subtitle" style="margin:0;">Questions about courses, exams, or certificate verification? Send us a message.</p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:2.25rem;">
+      <div class="container grid-2" style="gap:2rem; align-items:start;">
+        <form id="contact-form" class="card card-body">
+          <h2>Send a Message</h2>
+          <div class="form-group">
+            <label for="contact-name">Full Name</label>
+            <input id="contact-name" class="form-control" type="text" required minlength="2" placeholder="Your full name" />
+          </div>
+          <div class="form-group">
+            <label for="contact-email">Email Address</label>
+            <input id="contact-email" class="form-control" type="email" required placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="contact-subject">Subject</label>
+            <input id="contact-subject" class="form-control" type="text" required minlength="3" placeholder="e.g., Certificate inquiry" />
+          </div>
+          <div class="form-group">
+            <label for="contact-message">Message</label>
+            <textarea id="contact-message" class="form-control" rows="5" required minlength="10" placeholder="Write your message here..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" id="contact-submit-btn">Send Message</button>
+          <div id="contact-status" style="margin-top:0.85rem; font-size:0.92rem;"></div>
+        </form>
+
+        <div class="card card-body">
+          <h2>Support Channels</h2>
+          <p style="color:var(--text-muted);">All messages submitted through this form are stored safely in PostgreSQL via <code>POST /api/contact</code>.</p>
+          <ul style="padding-left:1.2rem; color:var(--text);">
+            <li><strong>Email:</strong> support@vidyora.edu</li>
+            <li><strong>Certificate Verification:</strong> <a href="verify-certificate.html">Public Verification Tool</a></li>
+            <li><strong>Course Catalog:</strong> <a href="courses.html">All 7 Technical Courses</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="border:none; padding-top:0;">
+        <span>&copy; 2026 Vidyora Learning Platform.</span>
+        <span>Learn without limits. Grow with knowledge.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    document.getElementById('contact-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('contact-submit-btn');
+      const statusEl = document.getElementById('contact-status');
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      statusEl.textContent = '';
+
+      try {
+        const res = await VidyoraAPI.submitContact({
+          full_name: document.getElementById('contact-name').value.trim(),
+          email: document.getElementById('contact-email').value.trim(),
+          subject: document.getElementById('contact-subject').value.trim(),
+          message: document.getElementById('contact-message').value.trim()
+        });
+        statusEl.style.color = 'var(--teal-dark)';
+        statusEl.textContent = res.message;
+        e.target.reset();
+        VidyoraUI.showToast('Message sent successfully!');
+      } catch (err) {
+        statusEl.style.color = 'var(--danger)';
+        statusEl.textContent = err.message;
+        VidyoraUI.showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send Message';
+      }
+    });
+  </script>
+</body>
+</html>

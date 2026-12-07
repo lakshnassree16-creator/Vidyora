@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Classroom | Vidyora</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/learning.css" />
+</head>
+<body data-page="learning">
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand-link"><img src="assets/images/logo.svg" alt="Vidyora logo" /><span>Vidyora</span></a>
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links" id="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="courses.html">Explore Courses</a></li>
+          <li><a href="dashboard.html">Dashboard</a></li>
+          <li><a href="verify-certificate.html">Verify Certificate</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="learner-pill" id="learner-pill-btn"></button>
+        <button type="button" class="icon-btn" id="theme-toggle-btn" aria-label="Toggle theme">🌙</button>
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="classroom-shell">
+      <aside class="classroom-sidebar" id="classroom-sidebar" aria-label="Course modules and lessons">
+        <div class="skeleton" style="height: 400px;"></div>
+      </aside>
+      <div class="classroom-main">
+        <button type="button" class="btn btn-outline btn-sm mobile-sidebar-toggle" id="mobile-sidebar-toggle">☰ Toggle Course Syllabus</button>
+        <div id="classroom-main">
+          <div class="skeleton" style="height: 360px;"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/learning.js"></script>
+</body>
+</html>

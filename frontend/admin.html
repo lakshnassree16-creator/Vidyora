@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Course Manager (Demo Scope) | Vidyora</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body data-page="admin">
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand-link"><img src="assets/images/logo.svg" alt="Vidyora logo" /><span>Vidyora</span></a>
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links" id="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="courses.html">Explore Courses</a></li>
+          <li><a href="dashboard.html">Dashboard</a></li>
+          <li><a href="verify-certificate.html">Verify Certificate</a></li>
+          <li><a href="admin.html" class="active">Admin (Demo)</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="learner-pill" id="learner-pill-btn"></button>
+        <button type="button" class="icon-btn" id="theme-toggle-btn" aria-label="Toggle theme">🌙</button>
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="section" style="padding-top:2rem;">
+    <div class="container">
+      <div class="notice-banner" style="background:var(--warning-bg); border-color:var(--warning); margin-bottom:1.5rem;">
+        <strong>Task 3 Local/Demo Course Management Interface:</strong> This panel demonstrates REST CRUD operations directly against PostgreSQL.
+        Production authentication and role-based access control are intentionally excluded from Task 3 and will be implemented in Task 4.
+      </div>
+
+      <h1 style="margin-bottom:1.25rem;">Vidyora Content &amp; Examination Manager</h1>
+
+      <div class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="tab-courses">Courses &amp; Categories</button>
+        <button type="button" class="tab-btn" data-tab="tab-curriculum">Modules &amp; Lessons</button>
+        <button type="button" class="tab-btn" data-tab="tab-exams">Final Exam Rules &amp; Questions</button>
+        <button type="button" class="tab-btn" data-tab="tab-records">Enrollments, Scores &amp; Certificates</button>
+      </div>
+
+      <!-- TAB 1: Courses & Categories -->
+      <div id="tab-courses" class="tab-panel active">
+        <div class="grid-2" style="gap:1.5rem; margin-bottom:2rem;">
+          <form id="admin-course-form" class="card card-body">
+            <h3>Add New Course</h3>
+            <div class="form-group">
+              <label for="admin-course-category">Category</label>
+              <select id="admin-course-category" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+              <label for="admin-course-title">Course Title</label>
+              <input id="admin-course-title" class="form-control" type="text" required minlength="3" placeholder="e.g., Node.js & Express APIs" />
+            </div>
+            <div class="form-group">
+              <label for="admin-course-short">Short Description</label>
+              <input id="admin-course-short" class="form-control" type="text" required minlength="10" placeholder="One-sentence summary..." />
+            </div>
+            <div class="form-group">
+              <label for="admin-course-desc">Full Description</label>
+              <textarea id="admin-course-desc" class="form-control" rows="3" required minlength="20"></textarea>
+            </div>
+            <div class="grid-2" style="gap:0.75rem;">
+              <div class="form-group">
+                <label for="admin-course-diff">Difficulty</label>
+                <select id="admin-course-diff" class="form-control">
+                  <option value="Beginner">Beginner</option>
+                  <option value="Intermediate">Intermediate</option>
+                  <option value="Advanced">Advanced</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="admin-course-duration">Duration</label>
+                <input id="admin-course-duration" class="form-control" type="text" required placeholder="e.g., 12 Hours" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="admin-course-thumb">Thumbnail Path / URL</label>
+              <input id="admin-course-thumb" class="form-control" type="text" value="assets/images/courses/web-dev.svg" />
+            </div>
+            <button type="submit" class="btn btn-primary">Create Course</button>
+          </form>
+
+          <form id="admin-category-form" class="card card-body" style="height:fit-content;">
+            <h3>Add New Category</h3>
+            <div class="form-group">
+              <label for="admin-cat-name">Category Name</label>
+              <input id="admin-cat-name" class="form-control" type="text" required minlength="2" placeholder="e.g., Cloud Computing" />
+            </div>
+            <div class="form-group">
+              <label for="admin-cat-desc">Description</label>
+              <textarea id="admin-cat-desc" class="form-control" rows="3" placeholder="Short category overview..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-secondary">Add Category</button>
+          </form>
+        </div>
+
+        <div class="card card-body table-wrap">
+          <h3>Manage Courses</h3>
+          <table class="data-table">
+            <thead>
+              <tr><th>ID</th><th>Title</th><th>Category</th><th>Difficulty</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="admin-courses-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 2: Modules & Lessons -->
+      <div id="tab-curriculum" class="tab-panel">
+        <div class="grid-2" style="gap:1.5rem;">
+          <form id="admin-module-form" class="card card-body">
+            <h3>Add Module to Course</h3>
+            <div class="form-group">
+              <label for="admin-module-course">Course</label>
+              <select id="admin-module-course" class="form-control admin-course-select" required></select>
+            </div>
+            <div class="form-group">
+              <label for="admin-module-title">Module Title</label>
+              <input id="admin-module-title" class="form-control" type="text" required minlength="3" />
+            </div>
+            <div class="form-group">
+              <label for="admin-module-desc">Module Description</label>
+              <textarea id="admin-module-desc" class="form-control" rows="3" required minlength="5"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Add Module</button>
+          </form>
+
+          <form id="admin-lesson-form" class="card card-body">
+            <h3>Add Lesson (YouTube + Material)</h3>
+            <div class="form-group">
+              <label for="admin-lesson-course">Course</label>
+              <select id="admin-lesson-course" class="form-control admin-course-select" required></select>
+            </div>
+            <div class="form-group">
+              <label for="admin-lesson-module">Module</label>
+              <select id="admin-lesson-module" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+              <label for="admin-lesson-title">Lesson Title</label>
+              <input id="admin-lesson-title" class="form-control" type="text" required minlength="3" />
+            </div>
+            <div class="form-group">
+              <label for="admin-lesson-desc">Short Description</label>
+              <input id="admin-lesson-desc" class="form-control" type="text" required minlength="5" />
+            </div>
+            <div class="grid-2" style="gap:0.75rem;">
+              <div class="form-group">
+                <label for="admin-lesson-type">Content Type</label>
+                <select id="admin-lesson-type" class="form-control">
+                  <option value="mixed">Mixed (Video + Article)</option>
+                  <option value="article">Article / Material</option>
+                  <option value="video">Video</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="admin-lesson-video">YouTube URL (optional for article)</label>
+                <input id="admin-lesson-video" class="form-control" type="url" placeholder="https://www.youtube.com/watch?v=..." />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="admin-lesson-html">Lesson HTML Content (Sanitized on Server)</label>
+              <textarea id="admin-lesson-html" class="form-control" rows="3" required>&lt;p&gt;Structured lesson notes...&lt;/p&gt;</textarea>
+            </div>
+            <div class="form-group">
+              <label for="admin-lesson-code">Code Example (optional)</label>
+              <textarea id="admin-lesson-code" class="form-control" rows="2"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Add Lesson</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- TAB 3: Final Exam Config & Questions -->
+      <div id="tab-exams" class="tab-panel">
+        <div class="grid-2" style="gap:1.5rem;">
+          <form id="admin-exam-config-form" class="card card-body" style="height:fit-content;">
+            <h3>Configure Final Exam Rules</h3>
+            <div class="form-group">
+              <label for="admin-exam-course">Course</label>
+              <select id="admin-exam-course" class="form-control admin-course-select" required></select>
+            </div>
+            <div class="grid-2" style="gap:0.75rem;">
+              <div class="form-group">
+                <label for="admin-exam-qcount">Question Count</label>
+                <input id="admin-exam-qcount" class="form-control" type="number" min="1" max="200" value="50" required />
+              </div>
+              <div class="form-group">
+                <label for="admin-exam-pass">Passing Marks (/100)</label>
+                <input id="admin-exam-pass" class="form-control" type="number" min="1" max="100" value="60" required />
+              </div>
+              <div class="form-group">
+                <label for="admin-exam-dur">Duration (minutes)</label>
+                <input id="admin-exam-dur" class="form-control" type="number" min="5" max="300" value="60" required />
+              </div>
+              <div class="form-group">
+                <label for="admin-exam-attempts">Max Attempts (0=unlimited)</label>
+                <input id="admin-exam-attempts" class="form-control" type="number" min="0" max="50" value="3" required />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Exam Rules</button>
+          </form>
+
+          <form id="admin-exam-q-form" class="card card-body">
+            <h3>Add Final Exam Question</h3>
+            <div class="form-group">
+              <label for="admin-exam-q-course">Course</label>
+              <select id="admin-exam-q-course" class="form-control admin-course-select" required></select>
+            </div>
+            <div class="form-group">
+              <label for="admin-eq-text">Question Prompt</label>
+              <textarea id="admin-eq-text" class="form-control" rows="2" required minlength="5"></textarea>
+            </div>
+            <div class="grid-2" style="gap:0.6rem;">
+              <div class="form-group"><label for="admin-eq-a">Option A</label><input id="admin-eq-a" class="form-control" required /></div>
+              <div class="form-group"><label for="admin-eq-b">Option B</label><input id="admin-eq-b" class="form-control" required /></div>
+              <div class="form-group"><label for="admin-eq-c">Option C</label><input id="admin-eq-c" class="form-control" required /></div>
+              <div class="form-group"><label for="admin-eq-d">Option D</label><input id="admin-eq-d" class="form-control" required /></div>
+            </div>
+            <div class="grid-2" style="gap:0.75rem;">
+              <div class="form-group">
+                <label for="admin-eq-correct">Correct Option</label>
+                <select id="admin-eq-correct" class="form-control">
+                  <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="admin-eq-exp">Explanation</label>
+                <input id="admin-eq-exp" class="form-control" required />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-secondary">Add Exam Question</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- TAB 4: Records Overview -->
+      <div id="tab-records" class="tab-panel">
+        <div class="grid-2" style="gap:1.5rem; margin-bottom:1.5rem;">
+          <div class="card card-body table-wrap">
+            <h3>Course Enrollments</h3>
+            <table class="data-table">
+              <thead><tr><th>Learner</th><th>Email</th><th>Course</th><th>Status</th></tr></thead>
+              <tbody id="admin-enrollments-tbody"></tbody>
+            </table>
+          </div>
+          <div class="card card-body table-wrap">
+            <h3>Recent Final Exam Attempts</h3>
+            <table class="data-table">
+              <thead><tr><th>Learner</th><th>Course</th><th>Score</th><th>Result</th></tr></thead>
+              <tbody id="admin-scores-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card card-body table-wrap">
+          <h3>Issued Certificates</h3>
+          <table class="data-table">
+            <thead><tr><th>Certificate ID</th><th>Student Name</th><th>Course</th><th>Final Score</th></tr></thead>
+            <tbody id="admin-certs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

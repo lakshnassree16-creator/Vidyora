@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Vidyora Logo">
+  <defs>
+    <linearGradient id="vidyoraIndigo" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4F46E5" />
+      <stop offset="100%" stop-color="#6366F1" />
+    </linearGradient>
+    <linearGradient id="vidyoraTeal" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0D9488" />
+      <stop offset="100%" stop-color="#14B8A6" />
+    </linearGradient>
+  </defs>
+  <!-- Subtle adaptive badge backing so the navy V stands out on both light and dark surfaces -->
+  <rect x="6" y="6" width="108" height="108" rx="26" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />
+  <!-- Left & Right outer V arms in Deep Navy (#172554) -->
+  <path d="M22 33 L35 33 L60 76 L79 44 L86 52 L60 97 Z" fill="#172554" />
+  <!-- Open Book Left Page in Indigo -->
+  <path d="M36 29 C46 31 53 35 58 43 L58 68 C50 56 43 44 36 29 Z" fill="url(#vidyoraIndigo)" />
+  <!-- Open Book Right Page in Indigo -->
+  <path d="M84 31 C74 33 67 36 62 43 L62 68 C69 57 76 44 84 31 Z" fill="#4338CA" />
+  <!-- Upward Growth Arrow emerging from right stroke in Teal (#14B8A6) -->
+  <path d="M68 58 C74 48 80 39 86 30 L76 26 L101 16 L99 43 L91 37 C84 47 77 56 68 58 Z" fill="url(#vidyoraTeal)" />
+</svg>

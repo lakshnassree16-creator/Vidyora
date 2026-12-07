@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vidyora — Learn Without Limits. Grow With Knowledge.</title>
+  <meta name="description" content="Discover free technical courses, study structured modules, complete module quizzes and 100-mark final exams, and earn verified score-based certificates on Vidyora." />
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body data-page="home">
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand-link">
+        <img src="assets/images/logo.svg" alt="Vidyora logo" />
+        <span>Vidyora</span>
+      </a>
+
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links" id="nav-links">
+          <li><a href="index.html" class="active">Home</a></li>
+          <li><a href="courses.html">Explore Courses</a></li>
+          <li><a href="dashboard.html">Dashboard</a></li>
+          <li><a href="verify-certificate.html">Verify Certificate</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="learner-pill" id="learner-pill-btn"></button>
+        <button type="button" class="icon-btn" id="theme-toggle-btn" aria-label="Toggle color theme">🌙</button>
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="section-eyebrow">100% Free Learning &amp; Certification</span>
+          <h1 class="hero-title">Learn Without Limits. <span>Grow With Knowledge.</span></h1>
+          <p class="hero-desc">
+            Discover free courses, develop practical skills, test your knowledge and earn certificates to showcase your learning journey.
+          </p>
+
+          <form class="hero-search" id="hero-search-form" role="search">
+            <label for="hero-search-input" class="sr-only" style="position:absolute;left:-9999px;">Search courses</label>
+            <input id="hero-search-input" type="search" placeholder="Search Web Dev, Python, Java, PostgreSQL, Figma, AI..." />
+            <button type="submit" class="btn btn-primary">Search</button>
+          </form>
+
+          <div class="hero-ctas">
+            <a href="courses.html" class="btn btn-primary btn-lg">Explore Courses</a>
+            <a href="verify-certificate.html" class="btn btn-outline btn-lg">Verify a Certificate</a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <img src="assets/images/hero/hero-learning.svg" alt="Vidyora structured learning classroom and verified certificate preview" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Popular Course Categories -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Curated Tracks</span>
+          <h2 class="section-title">Popular Course Categories</h2>
+          <p class="section-subtitle">Explore foundational and career-ready technical subjects organized by skill domain.</p>
+        </div>
+        <div class="grid-3" id="home-categories-grid">
+          <div class="card card-body"><div class="skeleton" style="height:110px;"></div></div>
+          <div class="card card-body"><div class="skeleton" style="height:110px;"></div></div>
+          <div class="card card-body"><div class="skeleton" style="height:110px;"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Courses -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; max-width:none; text-align:left; gap:1rem;">
+          <div>
+            <span class="section-eyebrow">Free Technical Catalog</span>
+            <h2 class="section-title" style="margin-bottom:0.35rem;">Featured Courses</h2>
+            <p class="section-subtitle" style="margin:0;">Structured 8-module syllabuses with lessons, quizzes, and 100-mark final examinations.</p>
+          </div>
+          <a href="courses.html" class="btn btn-outline">View All Courses →</a>
+        </div>
+        <div class="grid-3" id="home-featured-courses">
+          <div class="card"><div class="skeleton" style="height:310px;"></div></div>
+          <div class="card"><div class="skeleton" style="height:310px;"></div></div>
+          <div class="card"><div class="skeleton" style="height:310px;"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why Choose Vidyora -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Built For Learners</span>
+          <h2 class="section-title">Why Choose Vidyora?</h2>
+          <p class="section-subtitle">Every course combines guided lessons, hands-on coding exercises, and verifiable assessments at zero cost.</p>
+        </div>
+        <div class="grid-4">
+          <div class="card card-body">
+            <div class="step-badge">01</div>
+            <h3 style="font-size:1.1rem;">Always Free Access</h3>
+            <p style="color:var(--text-muted); font-size:0.92rem; margin:0;">No subscriptions, paywalls, or hidden fees. Every syllabus, quiz, and certificate is open to all.</p>
+          </div>
+          <div class="card card-body">
+            <div class="step-badge" style="background:var(--navy);">02</div>
+            <h3 style="font-size:1.1rem;">Structured Modules</h3>
+            <p style="color:var(--text-muted); font-size:0.92rem; margin:0;">7–8 progressive modules per course pairing curated video embeds with code snippets and exercises.</p>
+          </div>
+          <div class="card card-body">
+            <div class="step-badge" style="background:var(--teal-dark);">03</div>
+            <h3 style="font-size:1.1rem;">Module &amp; Final Exams</h3>
+            <p style="color:var(--text-muted); font-size:0.92rem; margin:0;">Reinforce understanding with module quizzes and earn merit through a 100-mark final examination.</p>
+          </div>
+          <div class="card card-body">
+            <div class="step-badge">04</div>
+            <h3 style="font-size:1.1rem;">QR-Verified PDFs</h3>
+            <p style="color:var(--text-muted); font-size:0.92rem; margin:0;">Download Landscape A4 certificates displaying your actual score/100 and a scannable verification QR code.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works & Learning Journey -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Your Learning Journey</span>
+          <h2 class="section-title">How Vidyora Works</h2>
+          <p class="section-subtitle">Follow a clear four-step path from curiosity to verified achievement.</p>
+        </div>
+
+        <div class="grid-4">
+          <div class="card card-body">
+            <span class="badge badge-indigo" style="margin-bottom:0.75rem;">Step 1</span>
+            <h3 style="font-size:1.08rem;">Choose a Free Course</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem; margin:0;">Browse our technical catalog, inspect the full module syllabus, and identify your learner profile.</p>
+          </div>
+          <div class="card card-body">
+            <span class="badge badge-indigo" style="margin-bottom:0.75rem;">Step 2</span>
+            <h3 style="font-size:1.08rem;">Study &amp; Track Progress</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem; margin:0;">Watch lessons, read structured guides, run exercises, and save lesson completions directly to PostgreSQL.</p>
+          </div>
+          <div class="card card-body">
+            <span class="badge badge-indigo" style="margin-bottom:0.75rem;">Step 3</span>
+            <h3 style="font-size:1.08rem;">Pass Quizzes &amp; Final Exam</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem; margin:0;">Clear module quizzes and score at least 60/100 in the timed 100-mark final examination.</p>
+          </div>
+          <div class="card card-body">
+            <span class="badge badge-free" style="margin-bottom:0.75rem;">Step 4</span>
+            <h3 style="font-size:1.08rem;">Earn &amp; Verify Certificate</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem; margin:0;">Download your official PDF certificate with your final score and share your public QR verification link.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sample Student Feedback -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Sample Learner Feedback</span>
+          <h2 class="section-title">What Learners Say</h2>
+          <p class="section-subtitle">Clearly labelled sample testimonials illustrating learner experiences across Vidyora courses.</p>
+        </div>
+        <div class="grid-3" id="home-testimonials">
+          <article class="card card-body">
+            <span class="badge badge-warning" style="width:fit-content; margin-bottom:0.65rem;">Sample Feedback</span>
+            <p>"The structured modules and module-end quizzes helped me move from basic HTML tags to building responsive layouts with confidence."</p>
+            <div style="font-size:0.86rem; color:var(--text-muted);"><strong>Aarav Sharma (Sample Review)</strong><br />Computer Science Undergraduate</div>
+          </article>
+          <article class="card card-body">
+            <span class="badge badge-warning" style="width:fit-content; margin-bottom:0.65rem;">Sample Feedback</span>
+            <p>"Clear code examples and practical coding puzzles made Python dictionaries and file handling easy to retain."</p>
+            <div style="font-size:0.86rem; color:var(--text-muted);"><strong>Meera Nair (Sample Review)</strong><br />Aspiring Data Analyst</div>
+          </article>
+          <article class="card card-body">
+            <span class="badge badge-warning" style="width:fit-content; margin-bottom:0.65rem;">Sample Feedback</span>
+            <p>"Practicing real PostgreSQL joins and constraints prepared me well for building full-stack REST APIs."</p>
+            <div style="font-size:0.86rem; color:var(--text-muted);"><strong>Rohan Kulkarni (Sample Review)</strong><br />Backend Intern</div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="index.html" class="footer-brand">
+            <img src="assets/images/logo.svg" alt="Vidyora logo" />
+            <span>Vidyora</span>
+          </a>
+          <p style="font-size:0.92rem; max-width:300px;">Learn without limits. Grow with knowledge. Free structured online courses and score-verified certificates.</p>
+        </div>
+        <div>
+          <h4>Platform</h4>
+          <ul class="footer-links">
+            <li><a href="courses.html">Explore Courses</a></li>
+            <li><a href="dashboard.html">Student Dashboard</a></li>
+            <li><a href="verify-certificate.html">Verify Certificate</a></li>
+            <li><a href="admin.html">Course Manager (Demo)</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Support</h4>
+          <ul class="footer-links">
+            <li><a href="about.html">About Vidyora</a></li>
+            <li><a href="contact.html">Contact Support</a></li>
+            <li><a href="mailto:support@vidyora.edu">support@vidyora.edu</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Legal</h4>
+          <ul class="footer-links">
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms of Use</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Vidyora Learning Platform. All courses are free.</span>
+        <span>YR Novatech Full Stack Development Internship — Task 3</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

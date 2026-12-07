@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify Certificate | Vidyora</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/certificate.css" />
+</head>
+<body data-page="verify-certificate">
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand-link"><img src="assets/images/logo.svg" alt="Vidyora logo" /><span>Vidyora</span></a>
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links" id="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="courses.html">Explore Courses</a></li>
+          <li><a href="dashboard.html">Dashboard</a></li>
+          <li><a href="verify-certificate.html" class="active">Verify Certificate</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="learner-pill" id="learner-pill-btn"></button>
+        <button type="button" class="icon-btn" id="theme-toggle-btn" aria-label="Toggle theme">🌙</button>
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <span class="section-eyebrow">Credential Authenticity</span>
+        <h1>Verify a Vidyora Certificate</h1>
+        <p class="section-subtitle" style="margin:0;">Enter a Certificate ID or scan a certificate QR code to verify completion and final exam score.</p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top: 2.25rem;">
+      <div class="container" style="max-width: 760px;">
+        <form id="verify-cert-form" class="card card-body" style="margin-bottom: 1.5rem;">
+          <div class="form-group">
+            <label for="verify-cert-input">Certificate ID</label>
+            <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+              <input id="verify-cert-input" class="form-control" style="flex:1;" type="text" required placeholder="e.g., VID-2026-A1B2C3D4" />
+              <button type="submit" class="btn btn-primary">Verify Certificate</button>
+            </div>
+          </div>
+          <small style="color:var(--text-muted);">Public verification shows certificate validity, learner name, course title, score/100, and issue date without exposing private account details.</small>
+        </form>
+
+        <div id="verify-result-box"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="border:none; padding-top:0;">
+        <span>&copy; 2026 Vidyora Learning Platform.</span>
+        <span>Learn without limits. Grow with knowledge.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/certificate.js"></script>
+</body>
+</html>
