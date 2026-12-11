@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Login | Vidyora</title>
+  <meta name="description" content="Log in to your Vidyora account to continue your courses, module quizzes, final exams, and verified certificates." />
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+</head>
+<body class="auth-page-body" data-page="login">
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand-link">
+        <img src="assets/images/logo.svg" alt="Vidyora logo" />
+        <span>Vidyora</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links" id="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="courses.html">Courses</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="icon-btn" id="theme-toggle-btn" aria-label="Toggle color theme">🌙</button>
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="auth-split-shell">
+      <section class="auth-visual-pane" aria-label="Welcome back to Vidyora">
+        <div class="auth-visual-content">
+          <span class="badge" style="background:rgba(79,70,229,0.28); color:#c7d2fe; margin-bottom:1rem;">Vidyora Learning Portal</span>
+          <h1>Welcome Back to Vidyora</h1>
+          <p>Continue your learning journey and build new skills with structured modules, quizzes, and verified certifications.</p>
+          <img src="assets/images/auth/login-illustration.svg" alt="Programming workspace and verified Vidyora certificate" class="auth-illustration-img" />
+          <ul class="auth-highlights">
+            <li><span class="check-dot">✓</span> Resume right from your last completed lesson</li>
+            <li><span class="check-dot">✓</span> Server-verified assessments &amp; 100-mark final exams</li>
+            <li><span class="check-dot">✓</span> Access your earned certificates anytime</li>
+          </ul>
+        </div>
+        <div style="position:relative; z-index:1; font-size:0.84rem; color:#94a3b8;">
+          Learn without limits. Grow with knowledge.
+        </div>
+      </section>
+
+      <section class="auth-form-pane">
+        <div class="auth-card">
+          <h2 class="auth-card-title">Sign in to your account</h2>
+          <p class="auth-card-subtitle">Enter your registered email and password to continue.</p>
+
+          <div id="login-alert" class="auth-alert" role="alert"></div>
+
+          <form id="login-form" novalidate>
+            <div class="form-group">
+              <label for="login-email">Email Address</label>
+              <input
+                id="login-email"
+                name="email"
+                type="email"
+                class="form-control"
+                autocomplete="email"
+                required
+                placeholder="you@example.com"
+              />
+              <span class="field-error-msg" id="err-login-email"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="login-password">Password</label>
+              <div class="password-field-wrap">
+                <input
+                  id="login-password"
+                  name="password"
+                  type="password"
+                  class="form-control"
+                  autocomplete="current-password"
+                  required
+                  placeholder="Enter your password"
+                />
+                <button type="button" class="password-toggle-btn" data-toggle-target="login-password" aria-label="Show password">Show</button>
+              </div>
+              <span class="field-error-msg" id="err-login-password"></span>
+            </div>
+
+            <div class="auth-row-between">
+              <label class="checkbox-label">
+                <input id="login-remember" type="checkbox" checked />
+                <span>Remember me</span>
+              </label>
+              <a href="forgot-password.html">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg" id="login-submit-btn" style="width:100%;">
+              Sign In
+            </button>
+          </form>
+
+          <div id="resend-verification-box" style="display:none; margin-top:1rem; text-align:center;">
+            <button type="button" class="btn btn-outline btn-sm" id="resend-verification-btn">
+              Resend Verification Email
+            </button>
+          </div>
+
+          <div class="auth-divider-footer">
+            New to Vidyora? <a href="register.html"><strong>Create a free account</strong></a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

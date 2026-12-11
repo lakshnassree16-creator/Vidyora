@@ -234,3 +234,43 @@ This project fulfills **YR Novatech Full Stack Development Internship — Task 3
 - Four+ complete CRUD resources with parameterized SQL, validation, error handling, pagination, filtering, rate limiting, and CORS
 - Complete API, database, certificate, and deployment documentation
 - Full authentication intentionally scoped out for Task 4.
+
+---
+
+## 14. YR NOVATECH INTERNSHIP – TASK 4: USER AUTHENTICATION
+
+### What Was Implemented
+- **Supabase Authentication & Session Management:** Full student registration (`frontend/register.html`), login (`frontend/login.html`), logout, email verification (`?verified=1` + resend verification), forgot password (`frontend/forgot-password.html`), password recovery (`frontend/reset-password.html`), session persistence, refresh token rotation, and `onAuthStateChange` synchronization (`frontend/js/auth.js`, `frontend/js/supabase-client.js`).
+- **Express Server-Side Token & Role Verification:** Added `backend/middleware/authMiddleware.js`, `backend/middleware/roleMiddleware.js`, `backend/services/authService.js`, `backend/controllers/authController.js`, and `backend/routes/authRoutes.js` (`/api/auth/config`, `/api/auth/me`, `/api/auth/profile`, `/api/auth/verify-session`, `/api/auth/enroll`).
+- **Protected Learning Platform & Course Integration:** Guarded student dashboard, classroom, module assessments, final exams, personal certificates, and profile (`frontend/profile.html`) on both frontend (`frontend/js/auth-guard.js`) and backend APIs. Unauthenticated users clicking **Enrol Now** are redirected to `login.html?redirect=...` and returned to their course after login. Admin endpoints and `admin.html` require verified `role = 'admin'`.
+- **UI & Brand Enhancements:** Updated Vidyora visual identity (`#101B38` Midnight Navy, `#4F46E5` Indigo, `#14B8A6` Teal, Outfit + Inter), split-screen auth layouts with custom SVG illustrations, password strength meter, show/hide password toggles, dynamic Guest/Authenticated navbar with profile dropdown, and reduced-motion-aware transitions.
+
+### Technologies Used
+- **Auth & Database:** Supabase Auth (`@supabase/supabase-js` v2), PostgreSQL with Row Level Security (RLS) and `auth.users` triggers
+- **Backend:** Node.js, Express.js, Helmet, CORS, Express Rate Limit, `sanitize-html`
+- **Frontend:** HTML5, CSS3, Vanilla JavaScript
+- **Documentation:** [`docs/AUTH.md`](docs/AUTH.md), [`docs/SECURITY.md`](docs/SECURITY.md)
+
+### Authentication Flow & Security Measures
+1. Frontend authenticates directly with Supabase Auth and sends `Authorization: Bearer <access_token>` to Express.
+2. Express verifies every token server-side via `supabase.auth.getUser(token)` and maps `auth_user_id` to `public.learners`—never trusting client-supplied user IDs, emails, or roles.
+3. Database triggers auto-create `student` profiles on signup and block privilege escalation (`role` changes). RLS restricts student-owned tables and locks down answer-key tables (`questions`, `question_options`, `exam_questions`).
+4. Generic login/recovery errors prevent account enumeration; `SUPABASE_SERVICE_ROLE_KEY` remains strictly server-side.
+
+### SQL Files Added
+- [`database/auth_schema.sql`](database/auth_schema.sql) — Extends `learners`, adds `roles`, `auth.users` sync triggers, privilege-escalation guard trigger, and RLS policies.
+- [`database/auth_seed.sql`](database/auth_seed.sql) — Idempotently seeds `student` and `admin` role definitions without fake users or hardcoded passwords.
+
+#### Supabase SQL Editor Execution Instructions
+1. Open Supabase Dashboard -> select **Vidyora** -> open **SQL Editor**.
+2. Create a new query, paste and execute `database/auth_schema.sql`.
+3. Create another query, paste and execute `database/auth_seed.sql`.
+4. Verify `roles`, `learners.auth_user_id`, trigger `on_auth_user_created`, and RLS policies exist.
+5. Configure Site URL & Redirect URLs under **Authentication -> URL Configuration**.
+
+### Deployment Configuration
+- **Backend (Render):** `PORT=5000`, `NODE_ENV=production`, `DATABASE_URL`, `DB_SSL=true`, `CLIENT_URL`, `PUBLIC_APP_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
+- **Frontend (Vercel):** Static `frontend/` deployment with `/api/*` rewrite in `frontend/vercel.json` and Supabase redirect URLs configured in Supabase Dashboard.
+
+### Testing Results
+- Automated backend test suite (`backend/tests/api.test.js` & `backend/tests/auth.test.js`) verifies token verification, protected route enforcement (`401`/`403`), role checks, profile update tamper protection, and Task 3 regression tests. See the final test output summary for exact execution details.

@@ -15,6 +15,10 @@ const lessonRoutes = require('./routes/lessonRoutes');
 const assessmentRoutes = require('./routes/assessmentRoutes');
 const examRoutes = require('./routes/examRoutes');
 const certificateRoutes = require('./routes/certificateRoutes');
+const authRoutes = require('./routes/authRoutes');
+
+const { requireAuth, optionalAuth } = require('./middleware/authMiddleware');
+const { requireAdmin, requireSelfOrAdmin } = require('./middleware/roleMiddleware');
 
 const learnerController = require('./controllers/learnerController');
 const examController = require('./controllers/examController');
@@ -90,7 +94,8 @@ app.get('/api/health', async (req, res, next) => {
   }
 });
 
-// Core CRUD & Domain Routes
+// Authentication & Core CRUD Routes
+app.use('/api/auth', authRoutes);
 app.use('/api/courses', courseRoutes);
 app.use('/api/modules', moduleRoutes);
 app.use('/api/lessons', lessonRoutes);
@@ -98,22 +103,40 @@ app.use('/api/assessments', assessmentRoutes);
 app.use('/api/exams', examRoutes);
 app.use('/api/certificates', certificateRoutes);
 
-// Learner Onboarding (Task 3 pre-authentication scope), Progress & Results
-app.post('/api/learners/identify', validateBody(() => []), learnerController.identifyLearner);
-app.get('/api/learners/:learnerId/dashboard', validateIntParam('learnerId'), learnerController.getLearnerDashboard);
+// Protected Learner Enrollment, Progress, Dashboard & Results (token-verified)
+app.post('/api/learners/identify', requireAuth, validateBody(() => []), learnerController.identifyLearner);
+app.get(
+  '/api/learners/:learnerId/dashboard',
+  requireAuth,
+  validateIntParam('learnerId'),
+  requireSelfOrAdmin('learnerId'),
+  learnerController.getLearnerDashboard
+);
 
-app.post('/api/progress', validateBody(() => []), learnerController.saveLessonProgress);
-app.get('/api/progress/:learnerId', validateIntParam('learnerId'), learnerController.getLearnerProgress);
+app.post('/api/progress', requireAuth, validateBody(() => []), learnerController.saveLessonProgress);
+app.get(
+  '/api/progress/:learnerId',
+  requireAuth,
+  validateIntParam('learnerId'),
+  requireSelfOrAdmin('learnerId'),
+  learnerController.getLearnerProgress
+);
 
-app.get('/api/results/:learnerId', validateIntParam('learnerId'), examController.getLearnerResults);
+app.get(
+  '/api/results/:learnerId',
+  requireAuth,
+  validateIntParam('learnerId'),
+  requireSelfOrAdmin('learnerId'),
+  examController.getLearnerResults
+);
 
-// Categories, Feedback, Contact & Demo Admin Overview
+// Categories, Feedback, Contact & Role-Protected Admin Overview
 app.get('/api/categories', learnerController.listCategories);
-app.post('/api/categories', validateBody(() => []), learnerController.createCategory);
+app.post('/api/categories', requireAuth, requireAdmin, validateBody(() => []), learnerController.createCategory);
 app.get('/api/feedback', learnerController.listFeedback);
-app.post('/api/feedback', validateBody(() => []), learnerController.createFeedback);
+app.post('/api/feedback', optionalAuth, validateBody(() => []), learnerController.createFeedback);
 app.post('/api/contact', sensitiveEndpointLimiter, validateBody(() => []), learnerController.submitContactMessage);
-app.get('/api/admin/overview', learnerController.getAdminOverview);
+app.get('/api/admin/overview', requireAuth, requireAdmin, learnerController.getAdminOverview);
 
 // 404 & Centralized Error Handling
 app.use(notFoundHandler);

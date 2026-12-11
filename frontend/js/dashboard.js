@@ -1,35 +1,19 @@
 /**
- * Vidyora Student Dashboard Logic (dashboard.html)
+ * Vidyora Student Learning Dashboard Logic (dashboard.html)
+ * Protected route: requires verified Supabase authentication.
  */
 document.addEventListener('DOMContentLoaded', async () => {
+  const allowed = await VidyoraGuard.enforcePageProtection();
+  if (!allowed) return;
+
   const container = document.getElementById('dashboard-container');
+  const user = VidyoraAuth.getCurrentUser();
 
   async function renderDashboard() {
-    const learner = VidyoraUI.getActiveLearner();
-    if (!learner) {
-      container.innerHTML = `
-        <div class="card card-body" style="max-width:620px; margin:2rem auto; text-align:center;">
-          <span class="badge badge-indigo" style="margin:0 auto 0.75rem;">Pre-Authentication Onboarding (Task 3)</span>
-          <h2>Welcome to Your Vidyora Dashboard</h2>
-          <p style="color:var(--text-muted);">
-            Identify yourself with your name and email to load your enrolled courses, module assessments, final exam scores, and downloadable certificates from PostgreSQL.
-          </p>
-          <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary" id="dash-identify-btn">Set Learner Profile</button>
-            <a href="courses.html" class="btn btn-outline">Browse Free Courses</a>
-          </div>
-        </div>
-      `;
-      document.getElementById('dash-identify-btn').addEventListener('click', () => {
-        VidyoraUI.openLearnerModal(null, () => renderDashboard());
-      });
-      return;
-    }
-
     container.innerHTML = `<div class="skeleton" style="height: 220px; margin-bottom:1.5rem;"></div><div class="skeleton" style="height: 280px;"></div>`;
 
     try {
-      const res = await VidyoraAPI.getDashboard(learner.id);
+      const res = await VidyoraAPI.getDashboard(user.id);
       const data = res.data;
       const stats = data.stats;
 
@@ -68,7 +52,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       const certsHtml =
         data.certificates.length === 0
-          ? `<p style="color:var(--text-muted);">No certificates earned yet. Complete a course and score at least 60/100 in its final exam to earn your PDF certificate.</p>`
+          ? `<div class="state-box"><p style="margin:0;">No certificates earned yet. Complete a course and score at least 60/100 in its final exam to earn your PDF certificate.</p></div>`
           : `<div class="grid-2">
               ${data.certificates
                 .map(
@@ -83,7 +67,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                       Issued on ${new Date(cert.issued_at).toLocaleDateString()}
                     </p>
                     <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                      <a href="${VidyoraAPI.getCertificateDownloadUrl(cert.certificate_id)}" class="btn btn-primary btn-sm" download>Download PDF</a>
+                      <button type="button" class="btn btn-primary btn-sm dash-download-cert-btn" data-cert-id="${VidyoraUI.escapeHtml(cert.certificate_id)}">Download PDF</button>
+                      <a href="certificate.html?courseId=${cert.course_id}" class="btn btn-outline btn-sm">View</a>
                       <a href="verify-certificate.html?id=${encodeURIComponent(cert.certificate_id)}" class="btn btn-outline btn-sm">Verify</a>
                     </div>
                   </article>
@@ -123,19 +108,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="dashboard-header">
           <div>
             <h1 style="margin-bottom:0.25rem;">Welcome back, ${VidyoraUI.escapeHtml(data.learner.full_name)}</h1>
-            <p style="color:var(--text-muted); margin:0;">Active Profile: ${VidyoraUI.escapeHtml(data.learner.email)}</p>
+            <p style="color:var(--text-muted); margin:0;">Signed in as ${VidyoraUI.escapeHtml(data.learner.email)}</p>
           </div>
           <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
-            <button type="button" class="btn btn-outline btn-sm" id="switch-learner-btn">Switch Profile</button>
+            <a href="profile.html" class="btn btn-outline btn-sm">My Profile</a>
             <a href="courses.html" class="btn btn-primary btn-sm">Explore More Courses</a>
+            <button type="button" class="btn btn-outline btn-sm" id="dash-logout-btn" style="color:var(--danger); border-color:rgba(220,38,38,0.35);">Logout</button>
           </div>
         </div>
 
         <div class="grid-4">
-          <div class="card stat-card"><span class="stat-label">Total Enrolled</span><span class="stat-value">${stats.total_enrolled}</span></div>
-          <div class="card stat-card"><span class="stat-label">In Progress</span><span class="stat-value">${stats.in_progress_courses}</span></div>
-          <div class="card stat-card"><span class="stat-label">Completed</span><span class="stat-value">${stats.completed_courses}</span></div>
-          <div class="card stat-card"><span class="stat-label">Certificates Earned</span><span class="stat-value">${stats.certificates_earned}</span></div>
+          <div class="card stat-card"><span class="stat-label">Total Enrolled</span><span class="stat-value" data-countup="${stats.total_enrolled}">${stats.total_enrolled}</span></div>
+          <div class="card stat-card"><span class="stat-label">In Progress</span><span class="stat-value" data-countup="${stats.in_progress_courses}">${stats.in_progress_courses}</span></div>
+          <div class="card stat-card"><span class="stat-label">Completed</span><span class="stat-value" data-countup="${stats.completed_courses}">${stats.completed_courses}</span></div>
+          <div class="card stat-card"><span class="stat-label">Certificates Earned</span><span class="stat-value" data-countup="${stats.certificates_earned}">${stats.certificates_earned}</span></div>
         </div>
 
         <section class="dashboard-section">
@@ -143,7 +129,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           ${enrolledHtml}
         </section>
 
-        <section class="dashboard-section">
+        <section class="dashboard-section" id="certificates">
           <h2>Earned Certificates</h2>
           ${certsHtml}
         </section>
@@ -171,9 +157,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         </section>
       `;
 
-      document.getElementById('switch-learner-btn').addEventListener('click', () => {
-        VidyoraUI.openLearnerModal(null, () => renderDashboard());
+      VidyoraUI.animateCounters(container);
+
+      document.getElementById('dash-logout-btn').addEventListener('click', () => {
+        VidyoraAuth.logout({ redirectTo: 'index.html' });
       });
+
+      container.querySelectorAll('.dash-download-cert-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          VidyoraAPI.downloadCertificatePdf(btn.dataset.certId);
+        });
+      });
+
+      if (window.location.hash === '#certificates') {
+        const certSection = document.getElementById('certificates');
+        if (certSection) certSection.scrollIntoView({ behavior: 'smooth' });
+      }
     } catch (err) {
       container.innerHTML = `<div class="state-box"><h3>Unable to Load Dashboard</h3><p>${VidyoraUI.escapeHtml(err.message)}</p></div>`;
     }

@@ -25,12 +25,13 @@ async function getCourseFinalExam(req, res, next) {
 
     const exam = examRes.rows[0];
 
-    // Optional learner check to report attempts used
+    // Authenticated learner attempts check (derived strictly from verified token)
     let attemptsUsed = 0;
-    if (req.query.learnerId && /^\d+$/.test(String(req.query.learnerId))) {
+    const countLearnerId = req.user ? req.user.id : null;
+    if (countLearnerId) {
       const countRes = await db.query(
         'SELECT COUNT(*)::int AS cnt FROM exam_attempts WHERE learner_id = $1 AND exam_id = $2',
-        [Number(req.query.learnerId), exam.id]
+        [countLearnerId, exam.id]
       );
       attemptsUsed = Number(countRes.rows[0].cnt || 0);
     }
@@ -81,7 +82,15 @@ async function getCourseFinalExam(req, res, next) {
 async function submitFinalExam(req, res, next) {
   try {
     const courseId = req.params.courseId;
-    const learnerId = Number(req.body.learner_id);
+    const requestedLearnerId = req.body.learner_id !== undefined ? Number(req.body.learner_id) : null;
+    if (
+      requestedLearnerId !== null &&
+      requestedLearnerId !== req.user.id &&
+      req.user.role !== 'admin'
+    ) {
+      throw new AppError(403, 'Cannot submit examination for another student.', 'FORBIDDEN');
+    }
+    const learnerId = req.user.id;
     const submittedAnswers = req.body.answers;
     const questionIds = Array.isArray(req.body.question_ids)
       ? req.body.question_ids.map(Number).filter((id) => Number.isInteger(id) && id > 0)

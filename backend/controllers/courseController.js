@@ -25,7 +25,9 @@ async function listCourses(req, res, next) {
     const category = req.query.category ? String(req.query.category).trim() : '';
     const difficulty = req.query.difficulty ? String(req.query.difficulty).trim() : '';
     const sort = req.query.sort ? String(req.query.sort).trim() : 'featured';
-    const includeUnpublished = req.query.includeUnpublished === 'true';
+    // SECURITY: Only verified admin users may view unpublished draft courses
+    const includeUnpublished =
+      req.query.includeUnpublished === 'true' && req.user && req.user.role === 'admin';
 
     const conditions = [];
     const params = [];

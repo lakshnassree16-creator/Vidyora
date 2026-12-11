@@ -123,20 +123,20 @@ test('API validation, error handling, 404, and mocked DB routes behave cleanly',
   assert.equal(resBadId.body.success, false);
   assert.equal(resBadId.body.error, 'INVALID_ID');
 
-  // 3. Invalid JSON body -> 400 INVALID_JSON
+  // 3. Invalid JSON body -> 400 INVALID_JSON (on public POST route /api/contact)
   const resBadJson = await request(app)
-    .post('/api/courses')
+    .post('/api/contact')
     .set('Content-Type', 'application/json')
     .send('{bad-json');
   assert.equal(resBadJson.status, 400);
   assert.equal(resBadJson.body.error, 'INVALID_JSON');
 
-  // 4. Course validation rejects incomplete body
-  const resValErr = await request(app)
+  // 4. Unauthenticated admin POST /api/courses -> 401 UNAUTHORIZED
+  const resUnauthCourse = await request(app)
     .post('/api/courses')
     .send({ title: 'AB' });
-  assert.equal(resValErr.status, 400);
-  assert.equal(resValErr.body.error, 'VALIDATION_ERROR');
+  assert.equal(resUnauthCourse.status, 401);
+  assert.equal(resUnauthCourse.body.error, 'UNAUTHORIZED');
 
   // 5. Health check, categories, courses, feedback & verify with mocked DB query
   const origQuery = db.query;

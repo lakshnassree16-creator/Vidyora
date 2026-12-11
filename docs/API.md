@@ -365,4 +365,19 @@ Streams a Landscape A4 PDF certificate rendered server-side via PDFKit + QRCode.
 - `GET /api/feedback` — List course feedback & labelled sample testimonials
 - `POST /api/feedback` — Submit learner course feedback
 - `POST /api/contact` — Submit support inquiry to PostgreSQL
-- `GET /api/admin/overview` — Demo Task 3 enrollments/scores overview
+- `GET /api/admin/overview` — Protected Admin enrollments/scores overview (`requireAuth` + `requireAdmin`)
+
+---
+
+## 10. Authentication & Profile Endpoints (`/api/auth` — Task 4)
+
+All protected endpoints require `Authorization: Bearer <supabase_access_token>` verified server-side against Supabase Auth.
+
+- `GET /api/auth/config` — Public endpoint returning only `{ configured, supabaseUrl, supabaseAnonKey }` (never exposes `SUPABASE_SERVICE_ROLE_KEY`).
+- `POST /api/auth/verify-session` — Verifies a Bearer token or `{ access_token }` with Supabase Auth and returns the verified student identity.
+- `GET /api/auth/me` *(Protected)* — Returns the authenticated learner profile derived from the verified token.
+- `GET /api/auth/profile` *(Protected)* — Returns profile details, enrollment/completion/progress statistics, and earned certificates.
+- `PUT /api/auth/profile` *(Protected)* — Updates permitted profile fields (`full_name`, `bio`, `avatar_url`). Rejects `role`, `id`, or `auth_user_id` tampering with `403 FORBIDDEN_FIELD_UPDATE`.
+- `POST /api/auth/enroll` *(Protected)* — Enrolls the verified student (`req.user.id`) into `course_id` without duplicates.
+
+See [`docs/AUTH.md`](AUTH.md) and [`docs/SECURITY.md`](SECURITY.md) for full details.

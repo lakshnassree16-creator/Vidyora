@@ -53,7 +53,16 @@
     display: flex;
   }
 
-  .learner-pill span.learner-label {
+  .learner-pill span.learner-label,
+  .profile-trigger .profile-name-label {
+    display: none;
+  }
+
+  .mobile-only-nav-item {
+    display: block;
+  }
+
+  .auth-nav-actions .auth-guest-desktop {
     display: none;
   }
 

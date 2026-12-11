@@ -1,8 +1,11 @@
 /**
- * Vidyora Local/Demo Admin Course Management Portal (admin.html)
- * Clearly scoped for Task 3 testing (without Task 4 authentication middleware).
+ * Vidyora Admin Course Management Portal (admin.html)
+ * Protected by Supabase Auth + Server-Verified Admin Role Middleware.
  */
 document.addEventListener('DOMContentLoaded', async () => {
+  const allowed = await VidyoraGuard.enforcePageProtection();
+  if (!allowed) return;
+
   const courseSelects = () => document.querySelectorAll('.admin-course-select');
   const categorySelect = document.getElementById('admin-course-category');
   const coursesTableBody = document.getElementById('admin-courses-tbody');

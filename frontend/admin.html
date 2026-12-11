@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Course Manager (Demo Scope) | Vidyora</title>
+  <title>Admin Course Manager | Vidyora</title>
   <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,21 +12,19 @@
   <link rel="stylesheet" href="css/responsive.css" />
   <link rel="stylesheet" href="css/dashboard.css" />
 </head>
-<body data-page="admin">
+<body data-page="admin" data-requires-auth="true" data-require-role="admin">
   <header class="navbar">
     <div class="container navbar-inner">
       <a href="index.html" class="brand-link"><img src="assets/images/logo.svg" alt="Vidyora logo" /><span>Vidyora</span></a>
       <nav aria-label="Primary navigation">
         <ul class="nav-links" id="nav-links">
           <li><a href="index.html">Home</a></li>
-          <li><a href="courses.html">Explore Courses</a></li>
-          <li><a href="dashboard.html">Dashboard</a></li>
-          <li><a href="verify-certificate.html">Verify Certificate</a></li>
-          <li><a href="admin.html" class="active">Admin (Demo)</a></li>
+          <li><a href="courses.html">Courses</a></li>
+          <li><a href="dashboard.html">My Learning</a></li>
+          <li><a href="admin.html" class="active">Admin Portal</a></li>
         </ul>
       </nav>
       <div class="nav-actions">
-        <button type="button" class="learner-pill" id="learner-pill-btn"></button>
         <button type="button" class="icon-btn" id="theme-toggle-btn" aria-label="Toggle theme">🌙</button>
         <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle menu" aria-expanded="false">☰</button>
       </div>
@@ -35,9 +33,8 @@
 
   <main class="section" style="padding-top:2rem;">
     <div class="container">
-      <div class="notice-banner" style="background:var(--warning-bg); border-color:var(--warning); margin-bottom:1.5rem;">
-        <strong>Task 3 Local/Demo Course Management Interface:</strong> This panel demonstrates REST CRUD operations directly against PostgreSQL.
-        Production authentication and role-based access control are intentionally excluded from Task 3 and will be implemented in Task 4.
+      <div class="notice-banner" style="background:var(--indigo-soft); border-color:var(--indigo); margin-bottom:1.5rem;">
+        <strong>Protected Admin Portal:</strong> All course, module, lesson, exam, and overview APIs enforce verified Supabase JWT authentication and PostgreSQL <code>role = 'admin'</code> checks.
       </div>
 
       <h1 style="margin-bottom:1.25rem;">Vidyora Content &amp; Examination Manager</h1>
@@ -273,7 +270,11 @@
     </div>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/auth-guard.js"></script>
   <script src="js/api.js"></script>
   <script src="js/main.js"></script>
   <script src="js/admin.js"></script>

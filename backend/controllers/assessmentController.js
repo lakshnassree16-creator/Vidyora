@@ -230,7 +230,15 @@ async function deleteAssessment(req, res, next) {
 async function submitAssessment(req, res, next) {
   try {
     const assessmentId = req.params.id;
-    const learnerId = Number(req.body.learner_id);
+    const requestedLearnerId = req.body.learner_id !== undefined ? Number(req.body.learner_id) : null;
+    if (
+      requestedLearnerId !== null &&
+      requestedLearnerId !== req.user.id &&
+      req.user.role !== 'admin'
+    ) {
+      throw new AppError(403, 'Cannot submit assessment for another student.', 'FORBIDDEN');
+    }
+    const learnerId = req.user.id;
     const submittedAnswers = req.body.answers;
 
     const learnerRes = await db.query('SELECT id, full_name FROM learners WHERE id = $1', [learnerId]);

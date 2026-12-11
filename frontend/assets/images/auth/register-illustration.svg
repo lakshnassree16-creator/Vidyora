@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 400" fill="none">
+  <defs>
+    <linearGradient id="regBg" x1="0" y1="0" x2="520" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A2954" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#101B38" stop-opacity="0.98" />
+    </linearGradient>
+    <linearGradient id="regAccent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#14B8A6" />
+      <stop offset="100%" stop-color="#4F46E5" />
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="488" height="368" rx="24" fill="url(#regBg)" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
+  <circle cx="96" cy="96" r="52" fill="#14B8A6" fill-opacity="0.16" />
+  <circle cx="426" cy="306" r="58" fill="#4F46E5" fill-opacity="0.2" />
+
+  <!-- Course Path Cards -->
+  <rect x="70" y="72" width="230" height="72" rx="14" fill="#FFFFFF" fill-opacity="0.08" stroke="rgba(255,255,255,0.14)" />
+  <circle cx="104" cy="108" r="16" fill="#4F46E5" />
+  <path d="M98 108 L103 113 L112 103" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="132" y="96" width="132" height="10" rx="5" fill="#F8FAFC" />
+  <rect x="132" y="114" width="94" height="8" rx="4" fill="#94A3B8" />
+
+  <rect x="136" y="164" width="248" height="76" rx="14" fill="#FFFFFF" fill-opacity="0.11" stroke="rgba(20,184,166,0.4)" />
+  <circle cx="170" cy="202" r="16" fill="#14B8A6" />
+  <path d="M164 196 L178 202 L164 208 Z" fill="#101B38" />
+  <rect x="198" y="188" width="150" height="10" rx="5" fill="#FFFFFF" />
+  <rect x="198" y="206" width="110" height="8" rx="4" fill="#CBD5E1" />
+
+  <rect x="206" y="260" width="244" height="76" rx="14" fill="#FFFFFF" />
+  <rect x="224" y="278" width="44" height="40" rx="10" fill="url(#regAccent)" />
+  <path d="M236 298 L244 306 L258 290" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="282" y="282" width="136" height="10" rx="5" fill="#101B38" />
+  <rect x="282" y="300" width="98" height="8" rx="4" fill="#64748B" />
+
+  <!-- Connecting Dotted Path -->
+  <path d="M185 144 V164 M260 240 V260" stroke="#14B8A6" stroke-width="2.5" stroke-dasharray="5 5" />
+</svg>

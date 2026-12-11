@@ -1,9 +1,13 @@
 /**
  * Vidyora Classroom / Learning Workspace Logic (learning.html)
- * Supports YouTube lessons (with graceful fallback), sanitized HTML materials,
- * code examples, practical exercises, DB-persisted progress, and module assessments.
+ * Protected route: requires authenticated student session.
+ * Automatically enrolls student on entry, restores saved PostgreSQL progress,
+ * and resumes from the last incomplete lesson.
  */
 document.addEventListener('DOMContentLoaded', async () => {
+  const allowed = await VidyoraGuard.enforcePageProtection();
+  if (!allowed) return;
+
   const sidebarEl = document.getElementById('classroom-sidebar');
   const mainEl = document.getElementById('classroom-main');
   const sidebarToggle = document.getElementById('mobile-sidebar-toggle');
@@ -29,6 +33,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
+  const activeUser = VidyoraAuth.getCurrentUser();
   const state = {
     course: null,
     flatLessons: [],
@@ -37,13 +42,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
 
   async function syncLearnerProgress() {
-    const learner = VidyoraUI.getActiveLearner();
-    if (!learner) {
+    if (!activeUser || !activeUser.id) {
       state.completedIds = new Set();
       return;
     }
     try {
-      const res = await VidyoraAPI.getProgress(learner.id, courseId);
+      await VidyoraAPI.enrollInCourse(courseId);
+      const res = await VidyoraAPI.getProgress(activeUser.id, courseId);
       state.completedIds = new Set((res.data && res.data.completed_lesson_ids) || []);
     } catch {
       state.completedIds = new Set();
@@ -140,8 +145,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       const prevLesson = idx > 0 ? state.flatLessons[idx - 1] : null;
       const nextLesson = idx >= 0 && idx < state.flatLessons.length - 1 ? state.flatLessons[idx + 1] : null;
       const isCompleted = state.completedIds.has(lessonId);
-
-      // Find current module's assessment link
       const currentModule = (state.course.modules || []).find((m) => m.id === lesson.module_id);
 
       let videoHtml = '';
@@ -255,14 +258,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
 
       document.getElementById('toggle-complete-btn').addEventListener('click', async () => {
-        const learner = VidyoraUI.getActiveLearner();
-        if (!learner) {
-          VidyoraUI.openLearnerModal(courseId, async (newLearner) => {
-            await markCompletion(newLearner.id, lessonId, !isCompleted);
-          });
-          return;
-        }
-        await markCompletion(learner.id, lessonId, !isCompleted);
+        await markCompletion(lessonId, !isCompleted);
       });
 
       const prevBtn = document.getElementById('prev-lesson-btn');
@@ -278,10 +274,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  async function markCompletion(learnerId, lessonId, targetState) {
+  async function markCompletion(lessonId, targetState) {
     try {
       await VidyoraAPI.saveProgress({
-        learner_id: learnerId,
         lesson_id: lessonId,
         is_completed: targetState
       });
@@ -310,14 +305,20 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (state.flatLessons.length === 0) {
       renderSidebar();
-      mainEl.innerHTML = '<div class="state-box"><h3>No Lessons Available Yet</h3><p>Check back soon or add lessons in the Admin Demo Portal.</p></div>';
+      mainEl.innerHTML = '<div class="state-box"><h3>No Lessons Available Yet</h3><p>Check back soon for new lessons in this course.</p></div>';
       return;
     }
 
-    const initialLessonId =
-      state.currentLessonId && state.flatLessons.some((l) => l.id === state.currentLessonId)
-        ? state.currentLessonId
-        : state.flatLessons[0].id;
+    // Resume from requested lessonId, or first incomplete lesson, or first lesson
+    let initialLessonId = state.flatLessons[0].id;
+    if (state.currentLessonId && state.flatLessons.some((l) => l.id === state.currentLessonId)) {
+      initialLessonId = state.currentLessonId;
+    } else {
+      const nextUnfinished = state.flatLessons.find((l) => !state.completedIds.has(l.id));
+      if (nextUnfinished) {
+        initialLessonId = nextUnfinished.id;
+      }
+    }
 
     await loadLesson(initialLessonId);
   } catch (err) {

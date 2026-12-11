@@ -1,9 +1,11 @@
 /**
  * Vidyora Final Examination Interface (final-exam.html)
- * 100 Marks NPTEL-inspired examination workflow with timer, question palette,
- * mark-for-review, submission confirmation, and server-side grading.
+ * Protected route: requires verified student session.
  */
 document.addEventListener('DOMContentLoaded', async () => {
+  const allowed = await VidyoraGuard.enforcePageProtection();
+  if (!allowed) return;
+
   const container = document.getElementById('final-exam-container');
   const params = new URLSearchParams(window.location.search);
   const courseId = Number(params.get('courseId'));
@@ -24,8 +26,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   async function initExamOverview() {
     try {
-      const learner = VidyoraUI.getActiveLearner();
-      const res = await VidyoraAPI.getFinalExam(courseId, learner ? learner.id : null);
+      const res = await VidyoraAPI.getFinalExam(courseId);
       examData = res.data;
       const exam = examData.exam;
       document.title = `${exam.title} | Vidyora`;
@@ -77,14 +78,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       const beginBtn = document.getElementById('begin-exam-btn');
       if (beginBtn && !attemptsExhausted) {
-        beginBtn.addEventListener('click', () => {
-          const active = VidyoraUI.getActiveLearner();
-          if (!active) {
-            VidyoraUI.openLearnerModal(courseId, () => startExamSession());
-          } else {
-            startExamSession();
-          }
-        });
+        beginBtn.addEventListener('click', startExamSession);
       }
     } catch (err) {
       container.innerHTML = `<div class="state-box"><h3>Unable to Load Exam</h3><p>${VidyoraUI.escapeHtml(err.message)}</p></div>`;
@@ -253,12 +247,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         timerInterval = null;
       }
 
-      const learner = VidyoraUI.getActiveLearner();
       container.innerHTML = `<div class="card card-body" style="text-align:center; padding:3rem;"><h2>${autoTriggered ? 'Time Expired — Submitting Examination...' : 'Evaluating Your Examination...'}</h2><p style="color:var(--text-muted);">Verifying responses against secure server answer keys.</p></div>`;
 
       try {
         const res = await VidyoraAPI.submitFinalExam(courseId, {
-          learner_id: learner.id,
           answers,
           question_ids: questions.map((q) => q.id),
           started_at: startedAt

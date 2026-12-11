@@ -3,12 +3,12 @@
  * - Light/Dark Theme Toggle
  * - Mobile Navigation Drawer
  * - Toast Notifications
- * - Pre-authentication Learner Profile Helper (Task 3 temporary onboarding)
+ * - Shared Form, Password Strength & Micro-Animation Helpers
  * - Homepage Featured Courses, Categories & Sample Testimonials Loader
  */
 const VidyoraUI = (() => {
   const THEME_KEY = 'vidyora_theme';
-  const LEARNER_KEY = 'vidyora_learner';
+  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   function escapeHtml(str) {
     if (str === null || str === undefined) return '';
@@ -18,6 +18,118 @@ const VidyoraUI = (() => {
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#039;');
+  }
+
+  function isValidEmail(email) {
+    return typeof email === 'string' && EMAIL_REGEX.test(email.trim());
+  }
+
+  function evaluatePasswordStrength(password) {
+    const val = typeof password === 'string' ? password : '';
+    const rules = {
+      length: val.length >= 8,
+      upper: /[A-Z]/.test(val),
+      lower: /[a-z]/.test(val),
+      number: /[0-9]/.test(val),
+      special: /[^A-Za-z0-9]/.test(val)
+    };
+    const metCount = Object.values(rules).filter(Boolean).length;
+    const isStrong = rules.length && rules.upper && rules.lower && rules.number && rules.special;
+
+    let level = 0;
+    let label = 'Enter password';
+    let colorClass = '';
+
+    if (val.length > 0) {
+      if (metCount <= 2) {
+        level = 1;
+        label = 'Weak';
+        colorClass = 'active-weak';
+      } else if (metCount === 3) {
+        level = 2;
+        label = 'Fair';
+        colorClass = 'active-fair';
+      } else if (metCount === 4) {
+        level = 3;
+        label = 'Good';
+        colorClass = 'active-good';
+      } else {
+        level = 4;
+        label = 'Strong';
+        colorClass = 'active-strong';
+      }
+    }
+
+    return { rules, metCount, isStrong, level, label, colorClass };
+  }
+
+  function bindPasswordToggles(root = document) {
+    root.querySelectorAll('.password-toggle-btn[data-toggle-target]').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.toggleTarget);
+        if (!input) return;
+        const showing = input.type === 'text';
+        input.type = showing ? 'password' : 'text';
+        btn.textContent = showing ? 'Show' : 'Hide';
+        btn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+      });
+    });
+  }
+
+  function bindPasswordStrengthMeter(inputEl, { bars = [], labelId, rulesListId }) {
+    if (!inputEl) return;
+
+    const update = () => {
+      const result = evaluatePasswordStrength(inputEl.value);
+      bars.forEach((barId, idx) => {
+        const bar = document.getElementById(barId);
+        if (!bar) return;
+        bar.className = 'strength-bar';
+        if (idx < result.level && result.colorClass) {
+          bar.classList.add(result.colorClass);
+        }
+      });
+
+      const labelEl = document.getElementById(labelId);
+      if (labelEl) {
+        labelEl.textContent = result.label;
+      }
+
+      const rulesList = document.getElementById(rulesListId);
+      if (rulesList) {
+        Object.entries(result.rules).forEach(([ruleKey, met]) => {
+          const item = rulesList.querySelector(`[data-rule="${ruleKey}"]`);
+          if (item) item.classList.toggle('met', met);
+        });
+      }
+    };
+
+    if (inputEl.dataset.strengthBound !== 'true') {
+      inputEl.dataset.strengthBound = 'true';
+      inputEl.addEventListener('input', update);
+    }
+    update();
+  }
+
+  function animateCounters(root = document) {
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    root.querySelectorAll('[data-countup]').forEach((el) => {
+      const target = Number(el.dataset.countup);
+      if (!Number.isFinite(target) || target <= 0) return;
+      const duration = 500;
+      const start = performance.now();
+      function frame(now) {
+        const progress = Math.min(1, (now - start) / duration);
+        el.textContent = String(Math.round(target * progress));
+        if (progress < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    });
   }
 
   function showToast(message, type = 'success') {
@@ -74,132 +186,10 @@ const VidyoraUI = (() => {
         toggleBtn.setAttribute('aria-expanded', String(isOpen));
       });
     }
-    updateLearnerPill();
   }
 
   function getActiveLearner() {
-    try {
-      const raw = localStorage.getItem(LEARNER_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      return parsed && parsed.id ? parsed : null;
-    } catch {
-      return null;
-    }
-  }
-
-  function setActiveLearner(learner) {
-    if (!learner) {
-      localStorage.removeItem(LEARNER_KEY);
-    } else {
-      localStorage.setItem(LEARNER_KEY, JSON.stringify(learner));
-    }
-    updateLearnerPill();
-  }
-
-  function updateLearnerPill() {
-    const pill = document.getElementById('learner-pill-btn');
-    if (!pill) return;
-    const learner = getActiveLearner();
-    if (learner) {
-      pill.innerHTML = `<span>👤</span><span class="learner-label">${escapeHtml(learner.full_name)}</span>`;
-      pill.title = `Active learner: ${learner.email}`;
-    } else {
-      pill.innerHTML = `<span>👤</span><span class="learner-label">Set Learner Profile</span>`;
-      pill.title = 'Enter your name and email to save progress & earn certificates';
-    }
-  }
-
-  /**
-   * Opens a clean modal for pre-authentication learner identification (Task 3 scope).
-   */
-  function openLearnerModal(courseId = null, onSuccess = null) {
-    let backdrop = document.getElementById('learner-modal-backdrop');
-    if (!backdrop) {
-      backdrop = document.createElement('div');
-      backdrop.id = 'learner-modal-backdrop';
-      backdrop.className = 'modal-backdrop';
-      backdrop.innerHTML = `
-        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="learner-modal-title">
-          <div class="modal-header">
-            <h3 id="learner-modal-title">Learner Profile</h3>
-            <button type="button" class="icon-btn" id="close-learner-modal" aria-label="Close modal">✕</button>
-          </div>
-          <p class="section-subtitle" style="font-size: 0.9rem; margin-bottom: 1rem;">
-            Enter your name and email to save your learning progress, exam scores, and personalized certificates.
-            <br><small>(Temporary pre-authentication profile for Task 3; full login will be added in Task 4.)</small>
-          </p>
-          <form id="learner-identify-form">
-            <div class="form-group">
-              <label for="learner-name-input">Full Name (appears on certificates)</label>
-              <input id="learner-name-input" class="form-control" type="text" required minlength="2" placeholder="e.g., Lakshna Sree" />
-            </div>
-            <div class="form-group">
-              <label for="learner-email-input">Email Address</label>
-              <input id="learner-email-input" class="form-control" type="email" required placeholder="e.g., learner@example.com" />
-            </div>
-            <div id="learner-modal-error" style="color: var(--danger); font-size: 0.88rem; margin-bottom: 0.75rem; display: none;"></div>
-            <div style="display: flex; gap: 0.65rem; justify-content: flex-end;">
-              <button type="button" class="btn btn-outline" id="cancel-learner-modal">Cancel</button>
-              <button type="submit" class="btn btn-primary" id="save-learner-btn">Continue Learning</button>
-            </div>
-          </form>
-        </div>
-      `;
-      document.body.appendChild(backdrop);
-
-      const close = () => backdrop.classList.remove('open');
-      backdrop.querySelector('#close-learner-modal').addEventListener('click', close);
-      backdrop.querySelector('#cancel-learner-modal').addEventListener('click', close);
-    }
-
-    const current = getActiveLearner();
-    const nameInput = backdrop.querySelector('#learner-name-input');
-    const emailInput = backdrop.querySelector('#learner-email-input');
-    const errBox = backdrop.querySelector('#learner-modal-error');
-    errBox.style.display = 'none';
-
-    if (current) {
-      nameInput.value = current.full_name || '';
-      emailInput.value = current.email || '';
-    }
-
-    const form = backdrop.querySelector('#learner-identify-form');
-    const newForm = form.cloneNode(true);
-    form.parentNode.replaceChild(newForm, form);
-
-    newForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const submitBtn = newForm.querySelector('#save-learner-btn');
-      const fullName = newForm.querySelector('#learner-name-input').value.trim();
-      const email = newForm.querySelector('#learner-email-input').value.trim();
-      const localErr = newForm.querySelector('#learner-modal-error');
-      localErr.style.display = 'none';
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Saving...';
-      try {
-        const res = await VidyoraAPI.identifyLearner({
-          full_name: fullName,
-          email,
-          course_id: courseId || undefined
-        });
-        setActiveLearner(res.data.learner);
-        backdrop.classList.remove('open');
-        showToast(`Welcome, ${res.data.learner.full_name}!`);
-        if (typeof onSuccess === 'function') {
-          onSuccess(res.data.learner);
-        }
-      } catch (err) {
-        localErr.textContent = err.message;
-        localErr.style.display = 'block';
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Continue Learning';
-      }
-    });
-
-    backdrop.classList.add('open');
+    return window.VidyoraAuth ? window.VidyoraAuth.getCurrentUser() : null;
   }
 
   function renderCourseCard(course) {
@@ -354,11 +344,6 @@ const VidyoraUI = (() => {
     initTheme();
     initNavbar();
 
-    const pillBtn = document.getElementById('learner-pill-btn');
-    if (pillBtn) {
-      pillBtn.addEventListener('click', () => openLearnerModal());
-    }
-
     if (document.body.dataset.page === 'home') {
       initHomePage();
     }
@@ -366,10 +351,13 @@ const VidyoraUI = (() => {
 
   return {
     escapeHtml,
+    isValidEmail,
+    evaluatePasswordStrength,
+    bindPasswordToggles,
+    bindPasswordStrengthMeter,
+    animateCounters,
     showToast,
     getActiveLearner,
-    setActiveLearner,
-    openLearnerModal,
     renderCourseCard
   };
 })();

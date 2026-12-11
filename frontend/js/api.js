@@ -1,19 +1,38 @@
 /**
  * Vidyora REST API Client Wrapper
+ * Automatically attaches the verified Supabase Bearer token to all API requests.
  */
 const VidyoraAPI = (() => {
   function getBaseUrl() {
     return (window.VIDYORA_CONFIG && window.VIDYORA_CONFIG.API_BASE_URL) || '/api';
   }
 
+  async function buildAuthHeaders(extraHeaders = {}) {
+    const headers = {
+      'Content-Type': 'application/json',
+      ...extraHeaders
+    };
+
+    if (window.VidyoraAuth && typeof window.VidyoraAuth.getAccessToken === 'function') {
+      try {
+        const token = await window.VidyoraAuth.getAccessToken();
+        if (token) {
+          headers.Authorization = `Bearer ${token}`;
+        }
+      } catch {
+        // Proceed without token on public endpoints
+      }
+    }
+
+    return headers;
+  }
+
   async function request(endpoint, options = {}) {
     const url = `${getBaseUrl()}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
+    const headers = await buildAuthHeaders(options.headers || {});
     const config = {
-      headers: {
-        'Content-Type': 'application/json',
-        ...(options.headers || {})
-      },
-      ...options
+      ...options,
+      headers
     };
 
     const response = await fetch(url, config);
@@ -40,9 +59,49 @@ const VidyoraAPI = (() => {
     return payload;
   }
 
+  async function downloadCertificatePdf(certId) {
+    const headers = await buildAuthHeaders();
+    delete headers['Content-Type'];
+    const url = `${getBaseUrl()}/certificates/${encodeURIComponent(certId)}/download`;
+    const response = await fetch(url, { headers });
+    if (!response.ok) {
+      let msg = 'Unable to download certificate PDF.';
+      try {
+        const errPayload = await response.json();
+        if (errPayload && errPayload.message) msg = errPayload.message;
+      } catch {
+        // Ignore parse error
+      }
+      if (window.VidyoraUI) window.VidyoraUI.showToast(msg, 'error');
+      throw new Error(msg);
+    }
+
+    const blob = await response.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = `Vidyora-Certificate-${certId}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+  }
+
   return {
     getBaseUrl,
     getHealth: () => request('/health'),
+
+    // Authentication & Student Profile
+    getAuthMe: () => request('/auth/me'),
+    getAuthProfile: () => request('/auth/profile'),
+    updateAuthProfile: (data) => request('/auth/profile', { method: 'PUT', body: JSON.stringify(data) }),
+    verifySession: (accessToken) =>
+      request('/auth/verify-session', {
+        method: 'POST',
+        body: JSON.stringify(accessToken ? { access_token: accessToken } : {})
+      }),
+    enrollInCourse: (courseId) =>
+      request('/auth/enroll', { method: 'POST', body: JSON.stringify({ course_id: courseId }) }),
 
     // Categories & Feedback & Contact
     getCategories: () => request('/categories'),
@@ -94,8 +153,7 @@ const VidyoraAPI = (() => {
     getResults: (learnerId) => request(`/results/${learnerId}`),
 
     // Final Exams
-    getFinalExam: (courseId, learnerId) =>
-      request(`/exams/${courseId}${learnerId ? `?learnerId=${learnerId}` : ''}`),
+    getFinalExam: (courseId) => request(`/exams/${courseId}`),
     submitFinalExam: (courseId, data) =>
       request(`/exams/${courseId}/submit`, { method: 'POST', body: JSON.stringify(data) }),
     updateExamConfig: (courseId, data) =>
@@ -108,13 +166,14 @@ const VidyoraAPI = (() => {
 
     // Certificates
     checkEligibility: (learnerId, courseId) =>
-      request(`/certificates/eligibility?learnerId=${learnerId}&courseId=${courseId}`),
+      request(`/certificates/eligibility?courseId=${courseId}${learnerId ? `&learnerId=${learnerId}` : ''}`),
     generateCertificate: (data) =>
       request('/certificates/generate', { method: 'POST', body: JSON.stringify(data) }),
     verifyCertificate: (certId) =>
       request(`/certificates/verify/${encodeURIComponent(certId)}`),
     getCertificateDownloadUrl: (certId) =>
       `${getBaseUrl()}/certificates/${encodeURIComponent(certId)}/download`,
+    downloadCertificatePdf,
     getCertificatesAdmin: () => request('/certificates'),
     getAdminOverview: () => request('/admin/overview')
   };

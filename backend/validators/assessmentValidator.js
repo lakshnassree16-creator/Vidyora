@@ -70,11 +70,16 @@ function validateAssessmentPayload(body, req) {
   return errors;
 }
 
-function validateAssessmentSubmission(body) {
+function validateAssessmentSubmission(body, req) {
   const errors = [];
-  const learnerId = Number(body.learner_id);
-  if (!Number.isInteger(learnerId) || learnerId <= 0) {
-    errors.push('Valid learner_id is required.');
+  if (body.learner_id !== undefined && (!Number.isInteger(Number(body.learner_id)) || Number(body.learner_id) <= 0)) {
+    errors.push('learner_id must be a positive integer when provided.');
+  }
+  if (!req || !req.user) {
+    const learnerId = Number(body.learner_id);
+    if (!Number.isInteger(learnerId) || learnerId <= 0) {
+      errors.push('Valid learner_id is required.');
+    }
   }
   if (!body.answers || typeof body.answers !== 'object' || Array.isArray(body.answers)) {
     errors.push('answers must be an object mapping questionId to selected option or code answer.');

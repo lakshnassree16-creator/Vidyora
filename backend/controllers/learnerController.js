@@ -16,54 +16,37 @@ function toSlug(text) {
 
 /**
  * POST /api/learners/identify
- * Pre-authentication Task 3 learner onboarding: creates or retrieves a learner by email,
- * updates display name if supplied, and optionally enrolls in a course.
+ * Authenticated learner course enrollment & profile sync.
+ * SECURITY: Uses req.user from the verified Supabase token — never trusts email or user ID from body.
  */
 async function identifyLearner(req, res, next) {
   try {
-    const fullName = typeof req.body.full_name === 'string' ? req.body.full_name.trim() : '';
-    const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const learnerId = req.user.id;
     const courseId = req.body.course_id ? Number(req.body.course_id) : null;
 
-    if (fullName.length < 2 || fullName.length > 150) {
-      throw new AppError(400, 'Full name must be between 2 and 150 characters.', 'VALIDATION_ERROR');
-    }
-    if (!EMAIL_REGEX.test(email)) {
-      throw new AppError(400, 'A valid email address is required.', 'INVALID_EMAIL');
-    }
-
-    const result = await db.withTransaction(async (client) => {
-      const learnerRes = await client.query(
-        `INSERT INTO learners (full_name, email)
-         VALUES ($1, $2)
-         ON CONFLICT (email)
-         DO UPDATE SET full_name = EXCLUDED.full_name, updated_at = NOW()
-         RETURNING id, full_name, email, created_at`,
-        [fullName, email]
-      );
-
-      const learner = learnerRes.rows[0];
-      let enrollment = null;
-
-      if (courseId && Number.isInteger(courseId) && courseId > 0) {
-        const courseCheck = await client.query('SELECT id FROM courses WHERE id = $1', [courseId]);
-        if (courseCheck.rows.length === 0) {
-          throw new AppError(404, 'Course not found for enrollment.', 'COURSE_NOT_FOUND');
-        }
-        const enrollRes = await client.query(
-          `INSERT INTO enrollments (learner_id, course_id, status)
-           VALUES ($1, $2, 'in_progress')
-           ON CONFLICT (learner_id, course_id) DO UPDATE SET learner_id = EXCLUDED.learner_id
-           RETURNING *`,
-          [learner.id, courseId]
-        );
-        enrollment = enrollRes.rows[0];
+    let enrollment = null;
+    if (courseId !== null) {
+      if (!Number.isInteger(courseId) || courseId <= 0) {
+        throw new AppError(400, 'course_id must be a positive integer.', 'VALIDATION_ERROR');
       }
+      const courseCheck = await db.query('SELECT id FROM courses WHERE id = $1', [courseId]);
+      if (courseCheck.rows.length === 0) {
+        throw new AppError(404, 'Course not found for enrollment.', 'COURSE_NOT_FOUND');
+      }
+      const enrollRes = await db.query(
+        `INSERT INTO enrollments (learner_id, course_id, status)
+         VALUES ($1, $2, 'in_progress')
+         ON CONFLICT (learner_id, course_id) DO UPDATE SET learner_id = EXCLUDED.learner_id
+         RETURNING *`,
+        [learnerId, courseId]
+      );
+      enrollment = enrollRes.rows[0];
+    }
 
-      return { learner, enrollment };
+    return sendSuccess(res, 200, 'Learner profile active', {
+      learner: req.user,
+      enrollment
     });
-
-    return sendSuccess(res, 200, 'Learner profile active', result);
   } catch (err) {
     return next(err);
   }
@@ -72,15 +55,28 @@ async function identifyLearner(req, res, next) {
 /**
  * POST /api/progress
  * Marks a lesson as completed/incomplete and ensures course enrollment exists.
+ * SECURITY: Always scopes progress updates to the verified authenticated user (req.user.id).
  */
 async function saveLessonProgress(req, res, next) {
   try {
-    const learnerId = Number(req.body.learner_id);
+    const requestedLearnerId = req.body.learner_id !== undefined ? Number(req.body.learner_id) : null;
+    if (
+      requestedLearnerId !== null &&
+      requestedLearnerId !== req.user.id &&
+      req.user.role !== 'admin'
+    ) {
+      throw new AppError(403, 'Cannot modify progress for another student.', 'FORBIDDEN');
+    }
+
+    const learnerId =
+      req.user.role === 'admin' && Number.isInteger(requestedLearnerId) && requestedLearnerId > 0
+        ? requestedLearnerId
+        : req.user.id;
     const lessonId = Number(req.body.lesson_id);
     const isCompleted = req.body.is_completed !== undefined ? Boolean(req.body.is_completed) : true;
 
-    if (!Number.isInteger(learnerId) || learnerId <= 0 || !Number.isInteger(lessonId) || lessonId <= 0) {
-      throw new AppError(400, 'Valid positive integers learner_id and lesson_id are required.', 'VALIDATION_ERROR');
+    if (!Number.isInteger(lessonId) || lessonId <= 0) {
+      throw new AppError(400, 'Valid positive integer lesson_id is required.', 'VALIDATION_ERROR');
     }
 
     const learnerCheck = await db.query('SELECT id FROM learners WHERE id = $1', [learnerId]);
@@ -375,9 +371,9 @@ async function createFeedback(req, res, next) {
        RETURNING *`,
       [
         courseId,
-        req.body.learner_id ? Number(req.body.learner_id) : null,
-        reviewerName,
-        req.body.reviewer_role || 'Vidyora Learner',
+        req.user ? req.user.id : null,
+        req.user ? req.user.full_name : reviewerName,
+        req.user ? 'Verified Learner' : 'Vidyora Learner',
         rating,
         comment
       ]

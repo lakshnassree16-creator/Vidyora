@@ -13,7 +13,18 @@ const { checkCertificateEligibility } = require('../services/progressService');
  */
 async function generateCertificate(req, res, next) {
   try {
-    const learnerId = Number(req.body.learner_id);
+    const requestedLearnerId = req.body.learner_id !== undefined ? Number(req.body.learner_id) : null;
+    if (
+      requestedLearnerId !== null &&
+      requestedLearnerId !== req.user.id &&
+      req.user.role !== 'admin'
+    ) {
+      throw new AppError(403, 'Cannot generate certificates for another student.', 'FORBIDDEN');
+    }
+    const learnerId =
+      req.user.role === 'admin' && Number.isInteger(requestedLearnerId) && requestedLearnerId > 0
+        ? requestedLearnerId
+        : req.user.id;
     const courseId = Number(req.body.course_id);
     const publicAppUrl = req.headers.origin || process.env.PUBLIC_APP_URL || process.env.CLIENT_URL;
 
@@ -40,15 +51,27 @@ async function generateCertificate(req, res, next) {
 }
 
 /**
- * GET /api/certificates/eligibility?learnerId=1&courseId=1
+ * GET /api/certificates/eligibility?courseId=1
+ * SECURITY: Always checks eligibility for the verified authenticated student (req.user.id).
  */
 async function checkEligibility(req, res, next) {
   try {
-    const learnerId = Number(req.query.learnerId);
+    const requestedLearnerId = req.query.learnerId ? Number(req.query.learnerId) : null;
+    if (
+      requestedLearnerId !== null &&
+      requestedLearnerId !== req.user.id &&
+      req.user.role !== 'admin'
+    ) {
+      throw new AppError(403, 'Cannot inspect certificate eligibility for another student.', 'FORBIDDEN');
+    }
+    const learnerId =
+      req.user.role === 'admin' && Number.isInteger(requestedLearnerId) && requestedLearnerId > 0
+        ? requestedLearnerId
+        : req.user.id;
     const courseId = Number(req.query.courseId);
 
-    if (!Number.isInteger(learnerId) || learnerId <= 0 || !Number.isInteger(courseId) || courseId <= 0) {
-      throw new AppError(400, 'Valid numeric learnerId and courseId query params are required.', 'INVALID_PARAMS');
+    if (!Number.isInteger(courseId) || courseId <= 0) {
+      throw new AppError(400, 'Valid numeric courseId query param is required.', 'INVALID_PARAMS');
     }
 
     const result = await checkCertificateEligibility(learnerId, courseId);
@@ -125,6 +148,15 @@ async function downloadCertificatePdf(req, res, next) {
     }
 
     const certificate = result.rows[0];
+    // SECURITY: Personal PDF downloads are restricted to the certificate owner or an admin
+    if (req.user.role !== 'admin' && certificate.learner_id !== req.user.id) {
+      throw new AppError(
+        403,
+        'You do not have permission to download another student\'s certificate.',
+        'FORBIDDEN'
+      );
+    }
+
     const pdfBuffer = await generateCertificatePdfBuffer(certificate);
 
     const safeFileName = `Vidyora-Certificate-${certificate.certificate_id}.pdf`;

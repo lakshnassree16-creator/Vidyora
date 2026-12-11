@@ -1,8 +1,11 @@
 /**
  * Vidyora Module Assessment Logic (assessment.html)
- * Supports conceptual MCQs, output prediction, code identification, logical reasoning, and coding puzzles.
+ * Protected route: requires verified student session.
  */
 document.addEventListener('DOMContentLoaded', async () => {
+  const allowed = await VidyoraGuard.enforcePageProtection();
+  if (!allowed) return;
+
   const container = document.getElementById('assessment-container');
   const params = new URLSearchParams(window.location.search);
   const assessmentId = Number(params.get('assessmentId'));
@@ -145,16 +148,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
     });
 
-    async function handleSubmission(learnerId) {
+    document.getElementById('module-assessment-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
       const submitBtn = document.getElementById('submit-assessment-btn');
       submitBtn.disabled = true;
       submitBtn.textContent = 'Grading...';
 
       try {
-        const submitRes = await VidyoraAPI.submitAssessment(assessmentId, {
-          learner_id: learnerId,
-          answers
-        });
+        const submitRes = await VidyoraAPI.submitAssessment(assessmentId, { answers });
         const result = submitRes.data;
         const resultBox = document.getElementById('assessment-result-section');
 
@@ -204,16 +205,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         submitBtn.disabled = false;
         submitBtn.textContent = 'Submit Assessment';
       }
-    }
-
-    document.getElementById('module-assessment-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const learner = VidyoraUI.getActiveLearner();
-      if (!learner) {
-        VidyoraUI.openLearnerModal(courseId, (newLearner) => handleSubmission(newLearner.id));
-        return;
-      }
-      handleSubmission(learner.id);
     });
   } catch (err) {
     container.innerHTML = `<div class="state-box"><h3>Unable to Load Assessment</h3><p>${VidyoraUI.escapeHtml(err.message)}</p></div>`;

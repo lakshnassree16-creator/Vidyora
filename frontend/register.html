@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Free Account | Vidyora</title>
+  <meta name="description" content="Register for a free Vidyora student account to enroll in technical courses, track lesson progress, and earn QR-verified certificates." />
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+</head>
+<body class="auth-page-body" data-page="register">
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand-link">
+        <img src="assets/images/logo.svg" alt="Vidyora logo" />
+        <span>Vidyora</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links" id="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="courses.html">Courses</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="icon-btn" id="theme-toggle-btn" aria-label="Toggle color theme">🌙</button>
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="auth-split-shell">
+      <section class="auth-visual-pane" aria-label="Vidyora learning benefits">
+        <div class="auth-visual-content">
+          <span class="badge" style="background:rgba(20,184,166,0.18); color:#5eead4; margin-bottom:1rem;">100% Free Student Account</span>
+          <h1>Start Your Learning Journey</h1>
+          <p>Join Vidyora and explore free courses, practice module assessments, and earn score-verified certificates.</p>
+          <img src="assets/images/auth/register-illustration.svg" alt="Structured online learning roadmap illustration" class="auth-illustration-img" />
+          <ul class="auth-highlights">
+            <li><span class="check-dot">✓</span> 7 complete technical tracks across Web, Python, Java, SQL, Figma &amp; AI</li>
+            <li><span class="check-dot">✓</span> Persistent lesson &amp; quiz progress saved to your account</li>
+            <li><span class="check-dot">✓</span> Official Landscape A4 PDF certificates with QR verification</li>
+          </ul>
+        </div>
+        <div style="position:relative; z-index:1; font-size:0.84rem; color:#94a3b8;">
+          Learn without limits. Grow with knowledge.
+        </div>
+      </section>
+
+      <section class="auth-form-pane">
+        <div class="auth-card">
+          <h2 class="auth-card-title">Create your account</h2>
+          <p class="auth-card-subtitle">Enter your details below to get started in seconds.</p>
+
+          <div id="register-alert" class="auth-alert" role="alert"></div>
+
+          <form id="register-form" novalidate>
+            <div class="form-group">
+              <label for="reg-full-name">Full Name</label>
+              <input
+                id="reg-full-name"
+                name="fullName"
+                type="text"
+                class="form-control"
+                autocomplete="name"
+                required
+                minlength="3"
+                maxlength="80"
+                placeholder="e.g., Lakshna Sree"
+              />
+              <span class="field-error-msg" id="err-full-name"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-email">Email Address</label>
+              <input
+                id="reg-email"
+                name="email"
+                type="email"
+                class="form-control"
+                autocomplete="email"
+                required
+                placeholder="you@example.com"
+              />
+              <span class="field-error-msg" id="err-email"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-password">Password</label>
+              <div class="password-field-wrap">
+                <input
+                  id="reg-password"
+                  name="password"
+                  type="password"
+                  class="form-control"
+                  autocomplete="new-password"
+                  required
+                  minlength="8"
+                  placeholder="Create a strong password"
+                />
+                <button type="button" class="password-toggle-btn" data-toggle-target="reg-password" aria-label="Show password">Show</button>
+              </div>
+              <div class="strength-meter" aria-live="polite">
+                <div class="strength-bars">
+                  <div class="strength-bar" id="str-bar-1"></div>
+                  <div class="strength-bar" id="str-bar-2"></div>
+                  <div class="strength-bar" id="str-bar-3"></div>
+                  <div class="strength-bar" id="str-bar-4"></div>
+                </div>
+                <div class="strength-meta">
+                  <span>Password strength</span>
+                  <strong id="str-label">Enter password</strong>
+                </div>
+                <ul class="password-rules-list" id="password-rules-list">
+                  <li data-rule="length">• 8+ characters</li>
+                  <li data-rule="upper">• Uppercase letter</li>
+                  <li data-rule="lower">• Lowercase letter</li>
+                  <li data-rule="number">• Number (0-9)</li>
+                  <li data-rule="special">• Special character</li>
+                </ul>
+              </div>
+              <span class="field-error-msg" id="err-password"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-confirm-password">Confirm Password</label>
+              <div class="password-field-wrap">
+                <input
+                  id="reg-confirm-password"
+                  name="confirmPassword"
+                  type="password"
+                  class="form-control"
+                  autocomplete="new-password"
+                  required
+                  placeholder="Re-enter your password"
+                />
+                <button type="button" class="password-toggle-btn" data-toggle-target="reg-confirm-password" aria-label="Show confirm password">Show</button>
+              </div>
+              <span class="field-error-msg" id="err-confirm-password"></span>
+            </div>
+
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input id="reg-terms" type="checkbox" required />
+                <span>I agree to the Vidyora <a href="terms.html" target="_blank" rel="noopener noreferrer">Terms of Use</a> and <a href="privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</span>
+              </label>
+              <span class="field-error-msg" id="err-terms"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg" id="register-submit-btn" style="width:100%;">
+              Create Account
+            </button>
+          </form>
+
+          <div class="auth-divider-footer">
+            Already have a Vidyora account? <a href="login.html"><strong>Sign in here</strong></a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/register.js"></script>
+</body>
+</html>

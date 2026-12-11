@@ -29,7 +29,10 @@ git push -u origin main
 ```bash
 psql "postgresql://user:password@host:5432/vidyora_db?sslmode=require" -f database/schema.sql
 psql "postgresql://user:password@host:5432/vidyora_db?sslmode=require" -f database/seed.sql
+psql "postgresql://user:password@host:5432/vidyora_db?sslmode=require" -f database/auth_schema.sql
+psql "postgresql://user:password@host:5432/vidyora_db?sslmode=require" -f database/auth_seed.sql
 ```
+*(Or paste `auth_schema.sql` and `auth_seed.sql` directly into the Supabase SQL Editor after `schema.sql` and `seed.sql`.)*
 
 4. Verify row counts:
 
@@ -49,12 +52,28 @@ psql "$DATABASE_URL" -c "SELECT COUNT(*) AS courses FROM courses; SELECT COUNT(*
    - **Start Command:** `npm start`
    - **Health Check Path:** `/api/health`
 3. Add Environment Variables in Render:
+   - `PORT=5000`
    - `NODE_ENV=production`
    - `DATABASE_URL=<your_production_postgresql_url>`
    - `DB_SSL=true`
    - `CLIENT_URL=https://<your-vercel-project>.vercel.app`
    - `PUBLIC_APP_URL=https://<your-vercel-project>.vercel.app`
+   - `SUPABASE_URL=<your_supabase_project_url>`
+   - `SUPABASE_ANON_KEY=<your_supabase_publishable_or_anon_key>`
+   - `SUPABASE_SERVICE_ROLE_KEY=<your_server_only_service_role_key>`
 4. Deploy and confirm `https://<your-render-service>.onrender.com/api/health` returns `200 OK` with `"database": "CONNECTED"`.
+
+---
+
+## Step 3B: Configure Supabase Auth URLs
+
+In **Supabase Dashboard -> Authentication -> URL Configuration**:
+- **Site URL:** `https://<your-vercel-project>.vercel.app`
+- **Redirect URLs:** Add:
+  - `http://localhost:5500/**`
+  - `https://<your-vercel-project>.vercel.app/**`
+  - `https://<your-vercel-project>.vercel.app/login.html`
+  - `https://<your-vercel-project>.vercel.app/reset-password.html`
 
 ---
 

@@ -1,9 +1,13 @@
-function validateExamSubmission(body) {
+function validateExamSubmission(body, req) {
   const errors = [];
-  const learnerId = Number(body.learner_id);
-
-  if (!Number.isInteger(learnerId) || learnerId <= 0) {
-    errors.push('Valid positive integer learner_id is required.');
+  if (body.learner_id !== undefined && (!Number.isInteger(Number(body.learner_id)) || Number(body.learner_id) <= 0)) {
+    errors.push('learner_id must be a positive integer when provided.');
+  }
+  if (!req || !req.user) {
+    const learnerId = Number(body.learner_id);
+    if (!Number.isInteger(learnerId) || learnerId <= 0) {
+      errors.push('Valid positive integer learner_id is required.');
+    }
   }
 
   if (!body.answers || typeof body.answers !== 'object' || Array.isArray(body.answers)) {
@@ -71,13 +75,18 @@ function validateExamQuestionPayload(body) {
   return errors;
 }
 
-function validateCertificateGeneratePayload(body) {
+function validateCertificateGeneratePayload(body, req) {
   const errors = [];
-  const learnerId = Number(body.learner_id);
   const courseId = Number(body.course_id);
 
-  if (!Number.isInteger(learnerId) || learnerId <= 0) {
-    errors.push('Valid learner_id is required.');
+  if (body.learner_id !== undefined && (!Number.isInteger(Number(body.learner_id)) || Number(body.learner_id) <= 0)) {
+    errors.push('learner_id must be a positive integer when provided.');
+  }
+  if (!req || !req.user) {
+    const learnerId = Number(body.learner_id);
+    if (!Number.isInteger(learnerId) || learnerId <= 0) {
+      errors.push('Valid learner_id is required.');
+    }
   }
   if (!Number.isInteger(courseId) || courseId <= 0) {
     errors.push('Valid course_id is required.');

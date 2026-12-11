@@ -1,5 +1,6 @@
 /**
  * Vidyora Course Details Logic (course-details.html)
+ * Publicly browsable; enforces authentication when enrolling, starting lessons, or opening exams.
  */
 document.addEventListener('DOMContentLoaded', async () => {
   const container = document.getElementById('course-details-container');
@@ -17,11 +18,24 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
+  await VidyoraAuth.ready();
+
   async function loadCourseDetails() {
     try {
       const res = await VidyoraAPI.getCourseById(courseId);
       const course = res.data;
       document.title = `${course.title} | Vidyora`;
+
+      const user = VidyoraAuth.getCurrentUser();
+      let isEnrolled = false;
+      if (user && user.id) {
+        try {
+          const dashRes = await VidyoraAPI.getDashboard(user.id);
+          isEnrolled = (dashRes.data.enrolled_courses || []).some((e) => e.course_id === course.id);
+        } catch {
+          isEnrolled = false;
+        }
+      }
 
       const objectivesHtml = (course.learning_objectives || [])
         .map((obj) => `<li>${VidyoraUI.escapeHtml(obj)}</li>`)
@@ -40,10 +54,10 @@ document.addEventListener('DOMContentLoaded', async () => {
               ${(mod.lessons || [])
                 .map(
                   (l) =>
-                    `<li style="margin-bottom:0.35rem;"><a href="learning.html?courseId=${course.id}&lessonId=${l.id}">${VidyoraUI.escapeHtml(l.title)}</a> <small style="color:var(--text-muted);">(${l.estimated_minutes} min • ${VidyoraUI.escapeHtml(l.content_type)})</small></li>`
+                    `<li style="margin-bottom:0.35rem;"><a href="learning.html?courseId=${course.id}&lessonId=${l.id}" class="protected-course-link">${VidyoraUI.escapeHtml(l.title)}</a> <small style="color:var(--text-muted);">(${l.estimated_minutes} min • ${VidyoraUI.escapeHtml(l.content_type)})</small></li>`
                 )
                 .join('')}
-              ${mod.assessment_id ? `<li style="margin-top:0.4rem;"><strong>Assessment:</strong> <a href="assessment.html?assessmentId=${mod.assessment_id}&courseId=${course.id}">${VidyoraUI.escapeHtml(mod.assessment_title || 'Module Quiz')}</a></li>` : ''}
+              ${mod.assessment_id ? `<li style="margin-top:0.4rem;"><strong>Assessment:</strong> <a href="assessment.html?assessmentId=${mod.assessment_id}&courseId=${course.id}" class="protected-course-link">${VidyoraUI.escapeHtml(mod.assessment_title || 'Module Quiz')}</a></li>` : ''}
             </ul>
           </details>
         `
@@ -76,6 +90,7 @@ document.addEventListener('DOMContentLoaded', async () => {
               <span class="badge badge-indigo">${VidyoraUI.escapeHtml(course.category_name)}</span>
               <span class="badge badge-free">100% Free Course</span>
               <span class="badge badge-neutral">${VidyoraUI.escapeHtml(course.difficulty_level)}</span>
+              ${isEnrolled ? '<span class="badge badge-success">✓ Enrolled</span>' : ''}
             </div>
             <h1 style="font-size: clamp(1.8rem, 3vw, 2.5rem);">${VidyoraUI.escapeHtml(course.title)}</h1>
             <p style="font-size: 1.05rem; color: var(--text-muted);">${VidyoraUI.escapeHtml(course.description)}</p>
@@ -85,8 +100,10 @@ document.addEventListener('DOMContentLoaded', async () => {
               <span><strong>Lessons:</strong> ${course.lesson_count}</span>
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
-              <button type="button" class="btn btn-primary btn-lg" id="start-learning-btn">Start Free Learning</button>
-              <a href="final-exam.html?courseId=${course.id}" class="btn btn-outline btn-lg">Final Exam (${exam ? exam.total_marks : 100} Marks)</a>
+              <button type="button" class="btn btn-primary btn-lg" id="start-learning-btn">
+                ${isEnrolled ? 'Continue Learning →' : 'Enrol Now — Start Free'}
+              </button>
+              <a href="final-exam.html?courseId=${course.id}" class="btn btn-outline btn-lg protected-course-link">Final Exam (${exam ? exam.total_marks : 100} Marks)</a>
             </div>
           </div>
           <div class="card" style="overflow:hidden;">
@@ -152,29 +169,43 @@ document.addEventListener('DOMContentLoaded', async () => {
         </section>
       `;
 
-      document.getElementById('start-learning-btn').addEventListener('click', async () => {
-        const learner = VidyoraUI.getActiveLearner();
-        if (!learner) {
-          VidyoraUI.openLearnerModal(course.id, () => {
-            window.location.href = `learning.html?courseId=${course.id}`;
-          });
-          return;
-        }
-        try {
-          await VidyoraAPI.identifyLearner({
-            full_name: learner.full_name,
-            email: learner.email,
-            course_id: course.id
-          });
-        } catch {
-          // Proceed cleanly even if already enrolled
-        }
-        window.location.href = `learning.html?courseId=${course.id}`;
+      // Guard protected links (syllabus lessons, quizzes, final exam) for guests
+      container.querySelectorAll('.protected-course-link').forEach((link) => {
+        link.addEventListener('click', async (e) => {
+          if (!VidyoraAuth.isAuthenticated()) {
+            e.preventDefault();
+            const targetUrl = new URL(link.getAttribute('href'), window.location.href).href;
+            window.location.href = VidyoraGuard.buildLoginRedirectUrl(targetUrl);
+          }
+        });
       });
 
-      const activeLearner = VidyoraUI.getActiveLearner();
-      if (activeLearner) {
-        document.getElementById('fb-name').value = activeLearner.full_name;
+      const startBtn = document.getElementById('start-learning-btn');
+      startBtn.addEventListener('click', async () => {
+        const learningUrl = new URL(`learning.html?courseId=${course.id}`, window.location.href).href;
+        if (!VidyoraAuth.isAuthenticated()) {
+          // Redirect guest to login and return directly to the intended course classroom after login
+          window.location.href = VidyoraGuard.buildLoginRedirectUrl(learningUrl);
+          return;
+        }
+
+        startBtn.disabled = true;
+        startBtn.textContent = isEnrolled ? 'Opening Classroom...' : 'Enrolling...';
+        try {
+          const enrollRes = await VidyoraAPI.enrollInCourse(course.id);
+          if (enrollRes && enrollRes.data && !enrollRes.data.already_enrolled) {
+            VidyoraUI.showToast(`Successfully enrolled in ${course.title}!`);
+          }
+          window.location.href = learningUrl;
+        } catch (err) {
+          VidyoraUI.showToast(err.message, 'error');
+          startBtn.disabled = false;
+          startBtn.textContent = isEnrolled ? 'Continue Learning →' : 'Enrol Now — Start Free';
+        }
+      });
+
+      if (user) {
+        document.getElementById('fb-name').value = user.full_name;
       }
 
       document.getElementById('course-feedback-form').addEventListener('submit', async (e) => {
@@ -182,7 +213,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         try {
           await VidyoraAPI.submitFeedback({
             course_id: course.id,
-            learner_id: activeLearner ? activeLearner.id : undefined,
             reviewer_name: document.getElementById('fb-name').value.trim(),
             rating: Number(document.getElementById('fb-rating').value),
             comment: document.getElementById('fb-comment').value.trim()
